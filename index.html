@@ -100,6 +100,7 @@
     }
     .card-alert { border-left: 4px solid var(--danger); }
     .card-claim { border-left: 4px solid var(--primary); }
+    .card-new { border-left: 4px solid #ef4444; }
     .section-title {
       font-size: 13px;
       font-weight: 700;
@@ -118,6 +119,7 @@
     .badge-success { background: var(--success-soft); color: var(--success); }
     .badge-warning { background: var(--warning-soft); color: var(--warning); }
     .badge-primary { background: var(--primary-soft); color: var(--primary); }
+    .badge-new { background: #ef4444; color: #ffffff; letter-spacing: 0.5px; }
     .badge-neutral { background: #f1f5f9; color: #475569; }
     .btn-row { display: flex; gap: 8px; margin-top: 12px; }
     .btn {
@@ -493,11 +495,34 @@
       else if (item.regionQuota === 0) tag = ' · 不限名額';
       else if (item.regionRemaining > 0) tag = ` · ${appData.branchRegion}剩 ${item.regionRemaining}/${item.regionQuota}`;
       else tag = ` · ⛔${appData.branchRegion}已額滿`;
-      return `[${item.code}] ${item.title}${tag}`;
+      return `${item.isNew ? '🆕 ' : ''}[${item.code}] ${item.title}${tag}`;
     }
 
     function renderTasks() {
       let html = '';
+
+      const newTopics = (appData.topics || []).filter(t => t.isNew && !t.myClaim && t.canClaim);
+      if (newTopics.length > 0) {
+        html += `<div class="section-title">🆕 最新上架腳本（${newTopics.length} 支）</div>`;
+        newTopics.forEach(t => {
+          const reg = esc(appData.branchRegion || '本區');
+          const quotaTxt = t.regionQuota === 0 ? '不限名額' : `${reg}區剩 ${t.regionRemaining}/${t.regionQuota} 名額`;
+          html += `
+            <div class="card card-new">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <b>[${esc(t.code)}] ${esc(t.title)}</b>
+                <span class="badge badge-new">NEW</span>
+              </div>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
+                上架：${esc(t.publishedAt)} · ${quotaTxt}
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" onclick="openTopicTab('${esc(t.code)}','script')">立即查看並認領</button>
+              </div>
+            </div>
+          `;
+        });
+      }
 
       const pendingClaims = (appData.myClaims || []).filter(c => c.status === '認領中');
       if (pendingClaims.length > 0) {
@@ -653,9 +678,12 @@
           ${actions}
         </div>
         <div class="card">
-          <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-            <b>口播腳本</b>
-            <span class="badge badge-neutral">預估 ${esc(t.estSeconds)} 秒</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <b>口播腳本</b>
+              ${t.isNew ? '<span class="badge badge-new">NEW</span>' : ''}
+            </div>
+            <span class="badge badge-neutral">${t.publishedAt ? `上架 ${esc(t.publishedAt)} · ` : ''}預估 ${esc(t.estSeconds)} 秒</span>
           </div>
           ${segs}
         </div>
@@ -707,7 +735,10 @@
 
       return `
         <div class="card">
-          <label style="font-size:12px; font-weight:700; color:var(--text-muted);">步驟 1：確認本次拍攝的主題</label>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <label style="font-size:12px; font-weight:700; color:var(--text-muted);">步驟 1：確認本次拍攝的主題</label>
+            ${t.isNew ? '<span class="badge badge-new">NEW</span>' : ''}
+          </div>
           <select class="form-select" onchange="selectedTopicIdx=Number(this.value); render();">${opts}</select>
           ${bodyHtml}
         </div>
