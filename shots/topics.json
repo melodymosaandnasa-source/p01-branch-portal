@@ -1,4 +1,174 @@
 {
+ "T01_我好無聊": [
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest"
+ ],
+ "T02_跟同學借東西": [
+  "2_pan_single",
+  "2_pan_other",
+  "2_pan_back",
+  "2_medium",
+  "2_medium",
+  "2_push"
+ ],
+ "T03_聽不懂怎麼說": [
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_medium"
+ ],
+ "T04_開關冷氣": [
+  "1_chest",
+  "1_chest",
+  "1_shoulder",
+  "1_shoulder_hold",
+  "1_back_chest",
+  "1_chest"
+ ],
+ "T05_各種看": [
+  "1_push_waist_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest"
+ ],
+ "T06_我也不是": [
+  "2_pan_single",
+  "2_pan_other",
+  "2_pan_back",
+  "2_medium",
+  "2_medium",
+  "2_push"
+ ],
+ "T07_忘記帶作業": [
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_medium"
+ ],
+ "T08_穿外套": [
+  "1_chest",
+  "1_chest",
+  "1_pull_chest_waist",
+  "1_chest",
+  "1_chest",
+  "1_chest"
+ ],
+ "T09_四種說": [
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest"
+ ],
+ "T10_加油怎麼說": [
+  "2_pan_single",
+  "2_pan_other",
+  "2_pan_back",
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_push"
+ ],
+ "T11_等一下": [
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest"
+ ],
+ "T12_幾點幾分": [
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest"
+ ],
+ "T13_便利商店結帳": [
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_medium"
+ ],
+ "T14_動物叫聲": [
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest"
+ ],
+ "T15_廚房用品": [
+  "1_chest",
+  "1_shoulder",
+  "1_shoulder_hold",
+  "1_shoulder_hold",
+  "1_back_chest",
+  "1_chest"
+ ],
+ "T16_好玩的慣用語": [
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest"
+ ],
+ "T17_英文自我介紹": [
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest"
+ ],
+ "T18_a an the": [
+  "1_push_waist_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest"
+ ],
+ "T19_現在式和進行式": [
+  "1_push_waist_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest"
+ ],
+ "T20_在家陪孩子講英文": [
+  "1_push_waist_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_chest",
+  "1_pull_chest_waist"
+ ],
  "健身房介紹": [
   "2_medium",
   "2_pan_single",
