@@ -534,6 +534,7 @@
       if (lv) c.push(lv);
       if (item.isNew) c.push('<span class="tc-chip new">🆕 新</span>');
       if (item.assigned) c.push('<span class="tc-chip pri">總部指定</span>');
+      else if ((appData.rejections || []).some(r => r.topicCode === item.code)) c.push('<span class="tc-chip bad">⚠️ 需補拍</span>');
       else if (item.myClaim) c.push(item.myClaim.status === '已交件' ? '<span class="tc-chip ok">✔ 已交件</span>' : '<span class="tc-chip ok">✔ 已認領</span>');
       else if (item.regionQuota === 0) c.push('<span class="tc-chip">不限名額</span>');
       else if (item.regionRemaining > 0) c.push(`<span class="tc-chip">剩 ${item.regionRemaining}/${item.regionQuota}</span>`);
@@ -929,18 +930,44 @@
 
       let bodyHtml = '';
       if (t.canUpload) {
-        const dlHint = (t.myClaim && t.myClaim.status === '認領中' && t.myClaim.expiresAt)
-          ? `<div style="margin-top:8px; font-size:12px; color:var(--primary); font-weight:600;">✔ 已為貴校保留名額（期限至 ${esc(t.myClaim.expiresAt.slice(0, 10))}）</div>`
-          : '';
+        // 2026-12-18 依狀態換說法（使用者決定 C：表單多一題「第一次／補傳／整支重拍」，由分校自己選）
+        const rej = (appData.rejections || []).find(r => r.topicCode === t.code);
+        const done = t.myClaim && t.myClaim.status === '已交件';
+        let state, btnText, btnClass = 'btn btn-primary';
+        if (rej) {
+          const why = [];
+          if (!rej.face.includes('通過')) why.push('出鏡：' + rej.face);
+          if (!rej.shake.includes('通過')) why.push('晃動：' + rej.shake);
+          if (!rej.light.includes('通過')) why.push('光線：' + rej.light);
+          if (!rej.audio.includes('通過')) why.push('收音：' + rej.audio);
+          if (rej.missingLines.length) why.push('漏念 ' + rej.missingLines.length + ' 句');
+          state = `<div class="quota-box" style="background:var(--danger-soft);"><span style="color:#991b1b;"><b>⚠️ 初檢退件</b>${why.length ? '：' + esc(why.join('、')) : ''}<br>細節在「進度與退件」頁。</span><span class="badge badge-danger">需補拍</span></div>`;
+          btnText = '📤 上傳補拍影片';
+        } else if (done) {
+          state = `<div class="quota-box"><span>✔ 已收到影片，總部已初檢</span><span class="badge badge-success">已交件</span></div>`;
+          btnText = '📤 補傳或重傳影片';
+          btnClass = 'btn btn-soft';
+        } else {
+          state = (t.myClaim && t.myClaim.expiresAt)
+            ? `<div style="margin-top:8px; font-size:13px; color:var(--primary); font-weight:600;">✔ 已為貴校保留名額（期限至 ${esc(t.myClaim.expiresAt.slice(0, 10))}）</div>`
+            : '';
+          btnText = '📤 上傳影片';
+        }
+        const extraNote = (rej || done) ? `
+          <div style="margin-top:10px; font-size:13px; line-height:1.7; background:var(--surface-soft); border-radius:10px; padding:10px 12px;">
+            表單裡請選這次是哪一種：<br>
+            ・<b>補傳漏掉的段落</b>：只傳漏的，和之前的一起用<br>
+            ・<b>整支重拍</b>：所有段落一次傳完，之前傳的全部作廢<br>
+            <span style="color:var(--text-muted);">沒有漏傳、總部也沒通知補拍，就不用再傳。</span>
+          </div>` : '';
         bodyHtml = `
-          ${dlHint}
+          ${state}
           <div style="margin-top:12px; font-size:13px; color:var(--text-muted); line-height:1.6;">
             點擊下方按鈕後，系統會開啟貴分校專屬上傳表單，並<b>自動帶入「${esc(appData.branchName)}」與本主題（${esc(t.code)}）</b>（支援手機直接錄影或相簿多選，單檔最高 1 GB）。
           </div>
+          ${extraNote}
           <div class="btn-row">
-            <a class="btn btn-primary" href="${buildFormUrl(t.code)}" target="_blank" rel="noopener">
-              📤 開啟上傳表單（傳送影片）
-            </a>
+            <a class="${btnClass}" href="${buildFormUrl(t.code)}" target="_blank" rel="noopener">${btnText}</a>
           </div>`;
       } else if (t.canClaim) {
         bodyHtml = `
