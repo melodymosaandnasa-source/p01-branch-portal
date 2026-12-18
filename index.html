@@ -171,7 +171,7 @@
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       padding: 8px 0 calc(10px + env(safe-area-inset-bottom));
       z-index: 30;
     }
@@ -205,6 +205,14 @@
     }
 
     .script-segment { border-left: 3px solid #cbd5e1; padding-left: 12px; margin-bottom: 14px; }
+    .shot-thumb { width: 64px; flex: none; border-radius: 6px; border: 1px solid var(--border); cursor: zoom-in; background: #fff; }
+    .guide-list { margin: 6px 0 0; padding-left: 20px; line-height: 1.75; font-size: 14px; }
+    .guide-list b { color: var(--text); }
+    .guide-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .guide-fig { text-align: center; font-size: 13px; color: var(--text-muted); }
+    .guide-fig svg { width: 100%; height: auto; display: block; border-radius: 10px; }
+    .guide-ok { color: var(--success); font-weight: 700; }
+    .guide-bad { color: var(--danger); font-weight: 700; }
     .card-tag { background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 6px; font-size: 11px; margin-left: 6px; }
 
     .prompter-overlay {
@@ -262,7 +270,13 @@
       <button class="nav-btn active" data-tab="tasks" onclick="switchTab('tasks')">進度與退件</button>
       <button class="nav-btn" data-tab="script" onclick="switchTab('script')">腳本提詞</button>
       <button class="nav-btn" data-tab="upload" onclick="switchTab('upload')">上傳影片</button>
+      <button class="nav-btn" data-tab="guide" onclick="switchTab('guide')">拍攝須知</button>
     </nav>
+  </div>
+
+  <div id="shotOverlay" onclick="this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:200; align-items:center; justify-content:center; flex-direction:column; gap:10px;">
+    <img id="shotOverlayImg" alt="構圖示意" style="max-width:88vw; max-height:80vh; border-radius:12px; background:#fff;" />
+    <div style="color:#fff; font-size:14px;">點一下關閉</div>
   </div>
 
   <div id="prompterOverlay" class="prompter-overlay">
@@ -479,6 +493,7 @@
       }
       if (currentTab === 'tasks') el.innerHTML = banner + renderTasks();
       else if (currentTab === 'script') el.innerHTML = banner + renderScript();
+      else if (currentTab === 'guide') el.innerHTML = banner + renderGuide();
       else el.innerHTML = banner + renderUpload();
     }
 
@@ -660,15 +675,22 @@
           </div>`;
       }
 
-      const segs = t.segments.map(s => `
-        <div class="script-segment">
+      const shotKeys = (shotIndex && shotIndex[t.code]) || [];
+      const segs = t.segments.map((s, i) => {
+        const k = shotKeys[i];
+        const img = k ? `<img class="shot-thumb" src="shots/${encodeURIComponent(k)}.png" alt="構圖示意" onclick="openShot('${encodeURIComponent(k)}')" />` : '';
+        return `
+        <div class="script-segment" style="${img ? 'display:flex; gap:10px; align-items:flex-start;' : ''}">
+          ${img}
+          <div style="flex:1; min-width:0;">
           <div style="font-size:11px; font-weight:700; color:var(--text-muted); margin-bottom:4px;">
             ${esc(s.label)}
             ${s.card ? `<span class="card-tag">字卡：${esc(s.card)}</span>` : ''}
           </div>
           <div style="font-size:15px; line-height:1.6;">${esc(s.text)}</div>
-        </div>
-      `).join('');
+          </div>
+        </div>`;
+      }).join('');
 
       return `
         <div class="card">
@@ -688,6 +710,106 @@
           ${segs}
         </div>
       `;
+    }
+
+
+    // 2026-12-18 拍攝須知（使用者決定加在分校端網頁）。數字和總部審片規則一致：
+    // IG 遮擋區＝通用審片 D2（上 6%、下 12.5%、左右 5%、右下按鈕區右 15%×下 35%）；
+    // 畫面上方約 30% 放主題標題，字幕和單字標籤在胸口（P01 分校片版面 branchLayout=family）。
+    function guidePhone(kind) {
+      // 1080×1920 縮成 108×192；kind: ok／close
+      const ok = kind === 'ok';
+      const headCy = ok ? 78 : 60, headR = ok ? 14 : 22;
+      const shoulderY = headCy + headR + (ok ? 6 : 8), sw = ok ? 34 : 50;
+      const body = `M${54 - sw} 192 Q${54 - sw} ${shoulderY} 54 ${shoulderY} Q${54 + sw} ${shoulderY} ${54 + sw} 192 Z`;
+      return `<svg viewBox="0 0 108 192" xmlns="http://www.w3.org/2000/svg">
+        <rect width="108" height="192" fill="#34c759"/>
+        <rect x="0" y="0" width="108" height="58" fill="#ffffff" opacity="0.28"/>
+        <rect x="22" y="24" width="64" height="12" rx="3" fill="#E8576F"/>
+        <rect x="18" y="39" width="72" height="4" rx="2" fill="#ffffff"/>
+        <path d="${body}" fill="#e5e7eb"/>
+        <circle cx="54" cy="${headCy}" r="${headR}" fill="#f2c9a0"/>
+        <rect x="30" y="${ok ? 124 : 130}" width="48" height="10" rx="2" fill="#111" opacity="0.75"/>
+        <line x1="0" y1="58" x2="108" y2="58" stroke="#fff" stroke-dasharray="3 2" stroke-width="0.8"/>
+        <text x="104" y="54" font-size="6" fill="#fff" text-anchor="end">標題區</text>
+      </svg>`;
+    }
+    function guideSafe() {
+      return `<svg viewBox="0 0 216 384" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+        <rect width="216" height="384" fill="#34c759"/>
+        <rect x="0" y="0" width="216" height="23" fill="#ef4444" opacity="0.85"/>
+        <rect x="0" y="336" width="216" height="48" fill="#ef4444" opacity="0.85"/>
+        <rect x="0" y="23" width="11" height="313" fill="#ef4444" opacity="0.6"/>
+        <rect x="205" y="23" width="11" height="313" fill="#ef4444" opacity="0.6"/>
+        <rect x="184" y="250" width="32" height="86" fill="#ef4444" opacity="0.85"/>
+        <rect x="11" y="23" width="194" height="313" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="5 3"/>
+        <rect x="40" y="45" width="136" height="22" rx="5" fill="#E8576F"/>
+        <text x="108" y="60" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">主題標題</text>
+        <text x="108" y="80" font-size="8" fill="#fff" text-anchor="middle">Word A | Word B | Word C</text>
+        <path d="M58 336 Q58 186 108 186 Q158 186 158 336 Z" fill="#e5e7eb"/>
+        <circle cx="108" cy="150" r="26" fill="#f2c9a0"/>
+        <rect x="76" y="212" width="64" height="15" rx="4" fill="#E8576F"/>
+        <text x="108" y="223" font-size="9" fill="#fff" text-anchor="middle" font-weight="700">單字標籤</text>
+        <rect x="50" y="231" width="116" height="16" rx="3" fill="#111" opacity="0.75"/>
+        <text x="108" y="243" font-size="9" fill="#fff" text-anchor="middle">字幕在胸口</text>
+        <text x="108" y="15" font-size="9" fill="#fff" text-anchor="middle" font-weight="700">上方 6%：帳號名稱</text>
+        <text x="108" y="356" font-size="9" fill="#fff" text-anchor="middle" font-weight="700">下方：貼文文字、音樂</text>
+        <text x="108" y="373" font-size="9" fill="#fff" text-anchor="middle" font-weight="700">右下直條：按讚、留言、分享</text>
+      </svg>`;
+    }
+    function renderGuide() {
+      return `
+        <div class="card">
+          <div class="section-title">📱 拍攝設定</div>
+          <ul class="guide-list">
+            <li><b>手機直拍</b>（9:16），用後鏡頭主鏡頭 <b>1x</b>，不要用廣角 0.5x、不要用自拍鏡頭。</li>
+            <li><b>一定要 4K</b>（1080p 放大後會糊）。<b>30 或 60fps 都可以；教室比較暗時選 30fps</b>（60fps 光線不夠容易暗、雜訊多，檔案也大一倍）。iPhone：設定 → 相機 → 錄影 → 4K；Android 在相機的錄影設定選 UHD／4K。</li>
+            <li>腳本「<b>景別與運鏡</b>」有寫的地方，照著運鏡（手持也可以，動作穩一點）；<b>沒寫的地方手機固定拍</b>（腳架，或靠在書架、疊高的書上），鏡頭和眼睛同高。人物保持在 IG 安全框內。開錄前擦一下鏡頭。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="section-title">🧍 站位與構圖（最重要）</div>
+          <ul class="guide-list">
+            <li><b>離鏡頭遠一點，約 1.5～2 公尺</b>，拍到腰部或胸口以上。</li>
+            <li><b>頭頂上方留畫面約三分之一的空白</b>：影片上方要放主題標題，人太近、頭太高，標題就會壓到臉。</li>
+            <li>人站在畫面<b>正中間</b>；拿道具時放在胸口高度、在畫面內，不要擋到臉。</li>
+          </ul>
+          <div class="guide-figs">
+            <div class="guide-fig">${guidePhone('ok')}<div class="guide-ok">✅ 這樣拍</div>頭上留空白，標題放得下</div>
+            <div class="guide-fig">${guidePhone('close')}<div class="guide-bad">❌ 太近</div>頭頂貼近上緣，標題會壓到臉</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title">📐 IG 安全範圍</div>
+          <div style="font-size:14px; line-height:1.7;">紅色區域會被 IG 的帳號名稱、貼文文字、按讚留言按鈕蓋住。<b>拿道具、比手勢、寫白板，都要在白色虛線框裡面</b>，尤其不要放在右下角。</div>
+          <div style="max-width:240px; margin:10px auto 0;">${guideSafe()}</div>
+        </div>
+        <div class="card">
+          <div class="section-title">🎙️ 收音與環境</div>
+          <ul class="guide-list">
+            <li>選<b>安靜的房間</b>，關冷氣、電扇；有領夾式麥克風最好。</li>
+            <li>光從<b>正前方</b>來，不要背對窗戶；臉要亮、看得清楚。</li>
+            <li>綠幕要<b>拉平、沒有皺摺</b>，衣服不要穿綠色。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="section-title">🎬 開始與結束</div>
+          <ul class="guide-list">
+            <li>按下錄影後<b>停 1 秒再開口</b>，講完<b>停 1 秒再按停止</b>。</li>
+            <li>講錯沒關係，<b>停一下、從那一句重講</b>就好，總部會剪掉講錯的部分。</li>
+            <li>照腳本講，看提詞機就好；口氣自然、有精神。</li>
+          </ul>
+        </div>`;
+    }
+
+    // 2026-12-18 構圖示意圖：scripts/shot_diagrams.py 產生 shots/*.png 和 shots/topics.json（{主題代碼: [每句的圖名]}）
+    let shotIndex = null;
+    fetch('shots/topics.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null)
+      .then(j => { shotIndex = j; if (appData) render(); }).catch(() => {});
+    function openShot(k) {
+      const o = document.getElementById('shotOverlay');
+      document.getElementById('shotOverlayImg').src = 'shots/' + k + '.png';
+      o.style.display = 'flex';
     }
 
     function renderUpload() {

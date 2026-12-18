@@ -1,0 +1,77 @@
+{
+ "健身房介紹": [
+  "2_medium",
+  "2_pan_single",
+  "2_pan_other",
+  "2_pan_back",
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_push"
+ ],
+ "共融公園設施": [
+  "2_push",
+  "2_push",
+  "2_closeup_single",
+  "2_closeup_single",
+  "2_closeup_single",
+  "2_closeup_single",
+  "2_closeup_single",
+  "2_closeup_single",
+  "2_medium",
+  "2_medium",
+  "env_closeup",
+  "env_closeup",
+  "2_push",
+  "2_push"
+ ],
+ "冬季水果介紹": [
+  "2_medium",
+  "2_pan_single",
+  "2_pan_other",
+  "2_pan_back",
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_push"
+ ],
+ "家具介紹": [
+  "1_push_waist_chest",
+  "1_chest",
+  "1_chest",
+  "1_shoulder",
+  "1_shoulder",
+  "1_shoulder",
+  "1_back_chest",
+  "1_pull_chest_waist"
+ ],
+ "小學文具介紹": [
+  "1_push_waist_chest",
+  "1_chest",
+  "1_chest",
+  "1_shoulder",
+  "1_shoulder",
+  "1_shoulder",
+  "1_back_chest",
+  "1_pull_chest_waist"
+ ],
+ "機車與電動機車差別": [
+  "2_medium",
+  "2_pan_single",
+  "2_pan_other",
+  "2_pan_back",
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_medium",
+  "2_push"
+ ]
+}
