@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#ffffff" />
   <title>分校拍片作業台</title>
@@ -199,12 +199,33 @@
       padding: 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      font-size: 15px;
+      font-size: 16px; /* 2026-12-18：16 以上 iPhone 點輸入框才不會自動放大（所以不必再禁止縮放） */
       margin-top: 8px;
       background: var(--surface);
     }
 
     .script-segment { border-left: 3px solid #cbd5e1; padding-left: 12px; margin-bottom: 14px; }
+    .wheel-wrap { position: relative; margin-top: 8px; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface); }
+    .wheel { height: 420px; overflow-y: auto; scroll-snap-type: y mandatory; padding: 168px 0; scrollbar-width: none; overscroll-behavior: contain; }
+    .wheel::-webkit-scrollbar { display: none; }
+    .wheel-row { height: 84px; scroll-snap-align: center; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; cursor: pointer; color: var(--text-muted); transition: color .15s; }
+    .wheel-row.on { color: var(--text); }
+    .wheel-title { font-size: 17px; font-weight: 800; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .wheel-chips { margin-top: 5px; display: flex; gap: 6px; font-size: 12px; }
+    .wheel-band { position: absolute; left: 6px; right: 6px; top: 168px; height: 84px; border-top: 2px solid var(--primary); border-bottom: 2px solid var(--primary); border-radius: 4px; pointer-events: none; }
+    .wheel-fade { position: absolute; left: 0; right: 0; height: 168px; pointer-events: none; }
+    .wheel-fade.top { top: 0; background: linear-gradient(rgba(226,232,240,0.85), rgba(226,232,240,0.25)); }
+    .wheel-fade.bottom { bottom: 0; background: linear-gradient(rgba(226,232,240,0.25), rgba(226,232,240,0.85)); }
+    .wheel-hint { margin-top: 6px; text-align: center; font-size: 12px; color: var(--text-muted); }
+    .tc-chip { padding: 1px 8px; border-radius: 999px; background: var(--surface-soft); color: var(--text-muted); border: 1px solid var(--border); }
+    .tc-chip.lv { font-weight: 800; letter-spacing: 1px; }
+    .tc-chip.lv1 { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .tc-chip.lv2 { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .tc-chip.lv3 { background: #fdf2f8; color: #be185d; border-color: #fbcfe8; }
+    .tc-chip.new { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    .tc-chip.ok { background: var(--success-soft); color: var(--success); border-color: #a7f3d0; }
+    .tc-chip.bad { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+    .tc-chip.pri { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; }
     .shot-thumb { width: 64px; flex: none; border-radius: 6px; border: 1px solid var(--border); cursor: zoom-in; background: #fff; }
     .guide-list { margin: 6px 0 0; padding-left: 20px; line-height: 1.75; font-size: 14px; }
     .guide-list b { color: var(--text); }
@@ -259,6 +280,7 @@
         <div style="font-size:11px; color:var(--text-muted);">僅限本校查閱與交件</div>
       </div>
       <div class="topbar-right">
+        <button id="fontBtn" class="refresh-btn" onclick="cycleFont()" aria-label="調整字級">字級：標準</button>
         <button id="refreshBtn" class="refresh-btn" style="display:none;" onclick="refreshData()">重新整理</button>
         <span id="branchBadge" class="branch-badge">未驗證</span>
       </div>
@@ -495,6 +517,7 @@
       else if (currentTab === 'script') el.innerHTML = banner + renderScript();
       else if (currentTab === 'guide') el.innerHTML = banner + renderGuide();
       else el.innerHTML = banner + renderUpload();
+      setupWheels();
     }
 
     function buildFormUrl(topicCode) {
@@ -502,6 +525,72 @@
       const sep = cfg.baseUrl.includes('?') ? '&' : '?';
       return `${cfg.baseUrl}${sep}usp=pp_url&${encodeURIComponent(cfg.entryBranch)}=${encodeURIComponent(appData.branchName)}&${encodeURIComponent(cfg.entryTopic)}=${encodeURIComponent(topicCode)}`;
     }
+
+    // 2026-12-18 主題滾輪（使用者指定）：固定高度的框裡上下滑，自動停在正中間＝選中；上下半透明灰、中間清楚。
+    // 狀態（認領、額滿、名額）和按鈕在框外正下方（renderScript／renderUpload 原本的狀態區）。
+    function topicChips(item) {
+      const c = [];
+      const lv = levelChip(item.code);
+      if (lv) c.push(lv);
+      if (item.isNew) c.push('<span class="tc-chip new">🆕 新</span>');
+      if (item.assigned) c.push('<span class="tc-chip pri">總部指定</span>');
+      else if (item.myClaim) c.push(item.myClaim.status === '已交件' ? '<span class="tc-chip ok">✔ 已交件</span>' : '<span class="tc-chip ok">✔ 已認領</span>');
+      else if (item.regionQuota === 0) c.push('<span class="tc-chip">不限名額</span>');
+      else if (item.regionRemaining > 0) c.push(`<span class="tc-chip">剩 ${item.regionRemaining}/${item.regionQuota}</span>`);
+      else c.push('<span class="tc-chip bad">⛔ 額滿</span>');
+      return c.join('');
+    }
+    function renderTopicPicker(only) {
+      // only：要列出的主題索引（上傳影片頁只列可上傳的＝已認領或總部指定）；沒給＝全部
+      const idxs = only || appData.topics.map((_, i) => i);
+      const cur = idxs.includes(selectedTopicIdx) ? selectedTopicIdx : idxs[0];
+      const pos = idxs.indexOf(cur);
+      const rows = idxs.map(i => [appData.topics[i], i]).map(([it, i]) => `
+        <div class="wheel-row ${i === cur ? 'on' : ''}" data-i="${i}" onclick="wheelGo(this.parentElement, ${i}, true)">
+          <div class="wheel-title">${esc(it.title || it.code)}</div>
+          <div class="wheel-chips">${topicChips(it)}</div>
+        </div>`).join('');
+      return `<div class="wheel-wrap">
+          <div class="wheel" data-wheel="1">${rows}</div>
+          <div class="wheel-band"></div><div class="wheel-fade top"></div><div class="wheel-fade bottom"></div>
+        </div>
+        <div class="wheel-hint">上下滑動選主題 · 第 ${pos + 1}／${idxs.length} 個</div>`;
+    }
+    function wheelGo(w, i, smooth) {
+      const r = w.querySelector(`.wheel-row[data-i="${i}"]`);
+      if (r) w.scrollTo({ top: r.offsetTop - (w.clientHeight - r.offsetHeight) / 2, behavior: smooth ? 'smooth' : 'auto' });
+    }
+    function setupWheels() {
+      document.querySelectorAll('[data-wheel]').forEach(w => {
+        wheelGo(w, selectedTopicIdx, false);
+        let timer = null;
+        w.addEventListener('scroll', () => {
+          const mid = w.scrollTop + w.clientHeight / 2;
+          let best = 0, bd = 1e9;
+          w.querySelectorAll('.wheel-row').forEach(r => {
+            const d = Math.abs(r.offsetTop + r.offsetHeight / 2 - mid);
+            if (d < bd) { bd = d; best = Number(r.dataset.i); }
+          });
+          w.querySelectorAll('.wheel-row').forEach(r => r.classList.toggle('on', Number(r.dataset.i) === best));
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            if (best !== selectedTopicIdx) { selectedTopicIdx = best; render(); }  // 停下來才換下方狀態與腳本
+          }, 180);
+        }, { passive: true });
+      });
+    }
+
+    // 2026-12-18 字級（老花）：標準／大／特大，每支手機記住；放大主要內容區
+    const FONT_STEPS = [[1, '標準'], [1.2, '大'], [1.4, '特大']];
+    let fontStep = Number(localStorage.getItem('p01FontStep') || 0) % FONT_STEPS.length;
+    function applyFont() {
+      const [z, name] = FONT_STEPS[fontStep];
+      document.getElementById('mainContent').style.zoom = z;
+      const b = document.getElementById('fontBtn');
+      if (b) b.textContent = '字級：' + name;
+    }
+    function cycleFont() { fontStep = (fontStep + 1) % FONT_STEPS.length; localStorage.setItem('p01FontStep', fontStep); applyFont(); }
+    applyFont();
 
     function topicOptionLabel(item) {
       let tag = '';
@@ -695,7 +784,7 @@
       return `
         <div class="card">
           <label style="font-size:12px; font-weight:700; color:var(--text-muted);">選擇總部主題</label>
-          <select class="form-select" onchange="selectedTopicIdx=Number(this.value); render();">${opts}</select>
+          ${renderTopicPicker()}
           ${statusBox}
           ${actions}
         </div>
@@ -806,6 +895,16 @@
     let shotIndex = null;
     fetch('shots/topics.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null)
       .then(j => { shotIndex = j; if (appData) render(); }).catch(() => {});
+    // 2026-12-18 拍攝難易度（shot_diagrams.py 依人數與運鏡自動判斷）：1 入門、2 進階、3 挑戰
+    let levelIndex = {};
+    fetch('shots/levels.json?v=' + Date.now()).then(r => r.ok ? r.json() : {})
+      .then(j => { levelIndex = j || {}; if (appData) render(); }).catch(() => {});
+    const LEVEL_TEXT = { 1: '入門', 2: '進階', 3: '挑戰' };
+    function levelChip(code) {
+      const lv = levelIndex[code];
+      if (!lv) return '';
+      return `<span class="tc-chip lv lv${lv}">${'★'.repeat(lv)}${'☆'.repeat(3 - lv)} ${LEVEL_TEXT[lv]}</span>`;
+    }
     function openShot(k) {
       const o = document.getElementById('shotOverlay');
       document.getElementById('shotOverlayImg').src = 'shots/' + k + '.png';
@@ -813,10 +912,15 @@
     }
 
     function renderUpload() {
-      if (appData.topics.length === 0) {
-        return `<div class="card">尚無可選主題，請聯絡總部新增。</div>`;
+      // 2026-12-18 使用者：上傳影片只列本校已認領或總部指定的主題（canUpload）
+      const upIdx = appData.topics.map((t, i) => t.canUpload ? i : -1).filter(i => i >= 0);
+      if (upIdx.length === 0) {
+        return `<div class="card"><div class="section-title">還沒有可以上傳的主題</div>
+          <div style="font-size:15px; line-height:1.7;">先到「腳本提詞」選主題並認領，認領後這裡就會出現。</div>
+          <button class="btn btn-primary" style="margin-top:10px; width:100%;" onclick="switchTab('script')">去腳本提詞認領</button></div>`;
       }
-      const t = appData.topics[selectedTopicIdx] || appData.topics[0];
+      if (!upIdx.includes(selectedTopicIdx)) selectedTopicIdx = upIdx[0];
+      const t = appData.topics[selectedTopicIdx];
       const opts = appData.topics.map((item, i) =>
         `<option value="${i}" ${i === selectedTopicIdx ? 'selected' : ''}>${esc(topicOptionLabel(item))}</option>`
       ).join('');
@@ -861,7 +965,7 @@
             <label style="font-size:12px; font-weight:700; color:var(--text-muted);">步驟 1：確認本次拍攝的主題</label>
             ${t.isNew ? '<span class="badge badge-new">NEW</span>' : ''}
           </div>
-          <select class="form-select" onchange="selectedTopicIdx=Number(this.value); render();">${opts}</select>
+          ${renderTopicPicker(upIdx)}
           ${bodyHtml}
         </div>
       `;
