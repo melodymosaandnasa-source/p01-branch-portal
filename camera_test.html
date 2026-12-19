@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>相機按鈕測試</title>
+<style>
+  :root {
+    --primary: #1f5fbf; --primary-soft: #e8f0fc; --ok: #15803d; --ok-soft: #e7f6ec;
+    --warn: #b45309; --warn-soft: #fdf3e3; --bad: #b91c1c; --bad-soft: #fdeaea;
+    --text: #1f2933; --muted: #64707d; --line: #dde3ea; --bg: #f4f6f9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+         background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.6; }
+  main { max-width: 560px; margin: 0 auto; padding: 16px 14px 60px; }
+  h1 { font-size: 22px; margin: 4px 0 2px; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .card h2 { font-size: 17px; margin: 0 0 8px; }
+  ol { margin: 0; padding-left: 22px; }
+  ol li { margin-bottom: 4px; }
+  .btn { display: block; width: 100%; border: 0; border-radius: 12px; padding: 16px; font-size: 18px; font-weight: 700;
+         cursor: pointer; text-align: center; margin-top: 10px; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-soft { background: var(--primary-soft); color: var(--primary); }
+  .btn-ok { background: var(--ok); color: #fff; }
+  .btn:disabled { opacity: .5; }
+  input[type=file] { display: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td { padding: 5px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td:first-child { color: var(--muted); width: 38%; }
+  .tag { display: inline-block; border-radius: 999px; padding: 1px 10px; font-size: 13px; font-weight: 700; }
+  .tag-ok { background: var(--ok-soft); color: var(--ok); }
+  .tag-warn { background: var(--warn-soft); color: var(--warn); }
+  .tag-bad { background: var(--bad-soft); color: var(--bad); }
+  video { width: 100%; max-height: 360px; background: #000; border-radius: 10px; margin-top: 10px; }
+  .q { margin: 12px 0 4px; font-weight: 600; }
+  .choices { display: flex; gap: 8px; }
+  .choices button { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: #fff;
+                    font-size: 16px; cursor: pointer; }
+  .choices button.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+  textarea { width: 100%; min-height: 70px; border: 1px solid var(--line); border-radius: 10px; padding: 8px; font-size: 15px; font-family: inherit; }
+  #summary { min-height: 180px; font-size: 13px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .note { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .msg { margin-top: 8px; font-size: 14px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>📹 相機按鈕測試</h1>
+  <p class="sub">測試用頁面，影片只留在你的手機上，<b>不會上傳</b>。</p>
+
+  <div class="card">
+    <h2>測試步驟</h2>
+    <ol>
+      <li>按「開相機拍影片」，對著任何東西拍 <b>5 秒</b>，按停止，再按「使用影片」。</li>
+      <li>看下方「影片資料」的解析度是不是 4K。</li>
+      <li><b>先不要按存</b>，切到手機的相簿 App，看有沒有剛拍的這支，回來回答第 1 題。</li>
+      <li>按「存到手機」，照手機跳出的畫面存（iPhone 選「儲存影片」）。再去相簿看，回來回答第 2 題。</li>
+      <li>按「從相簿選一支」，選剛存的那支，比較兩次的解析度。</li>
+      <li>最後按「複製測試結果」，貼到 LINE 傳給總部。</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>1. 拍攝</h2>
+    <label class="btn btn-primary" for="camInput">📹 開相機拍影片</label>
+    <input id="camInput" type="file" accept="video/*" capture="environment">
+    <label class="btn btn-soft" for="pickInput">🖼️ 從相簿選一支（第 5 步用）</label>
+    <input id="pickInput" type="file" accept="video/*">
+    <p class="note">拍之前可以先到手機的相機設定確認錄影是 4K（iPhone：設定 → 相機 → 錄影）。</p>
+  </div>
+
+  <div class="card hidden" id="camCard">
+    <h2>2. 影片資料（相機拍的）</h2>
+    <table id="camTable"></table>
+    <video id="camVideo" controls playsinline muted></video>
+    <button class="btn btn-ok" id="saveBtn">💾 存到手機</button>
+    <div class="msg" id="saveMsg"></div>
+  </div>
+
+  <div class="card hidden" id="pickCard">
+    <h2>3. 影片資料（從相簿選的）</h2>
+    <table id="pickTable"></table>
+    <video id="pickVideo" controls playsinline muted></video>
+  </div>
+
+  <div class="card">
+    <h2>4. 你看到的結果</h2>
+    <div class="q">第 1 題：拍完、還沒按「存到手機」時，相簿裡有這支嗎？</div>
+    <div class="choices" data-q="q1"><button>有</button><button>沒有</button><button>沒注意</button></div>
+    <div class="q">第 2 題：按「存到手機」之後，相簿裡有這支嗎？</div>
+    <div class="choices" data-q="q2"><button>有</button><button>沒有</button><button>存不了</button></div>
+    <div class="q">第 3 題：整個過程順不順？</div>
+    <div class="choices" data-q="q3"><button>很順</button><button>有點卡</button><button>看不懂</button></div>
+    <div class="q">其他想說的（例如哪一步看不懂、跳出什麼訊息）</div>
+    <textarea id="notes" placeholder="可以不填"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>5. 傳回總部</h2>
+    <textarea id="summary" readonly></textarea>
+    <button class="btn btn-primary" id="copyBtn">📋 複製測試結果</button>
+    <div class="msg" id="copyMsg"></div>
+  </div>
+</main>
+
+<script>
+  const state = { cam: null, pick: null, save: '還沒按', answers: {} };
+  let camFile = null;
+
+  function deviceLabel() {
+    const ua = navigator.userAgent;
+    let os = '其他';
+    const ios = ua.match(/OS (\d+)_(\d+)/);
+    if (/iPhone|iPad|iPod/.test(ua)) os = 'iPhone/iPad iOS ' + (ios ? ios[1] + '.' + ios[2] : '?');
+    else if (/Android/.test(ua)) {
+      const m = ua.match(/Android ([\d.]+);\s*([^;)]+)/);
+      os = 'Android ' + (m ? m[1] + '（' + m[2].trim() + '）' : '');
+    }
+    let br = '其他瀏覽器';
+    if (/Line\//.test(ua)) br = 'LINE 內建瀏覽器';
+    else if (/CriOS|Chrome\//.test(ua) && !/EdgA|EdgiOS|SamsungBrowser/.test(ua)) br = 'Chrome';
+    else if (/SamsungBrowser/.test(ua)) br = 'Samsung 瀏覽器';
+    else if (/Safari/.test(ua)) br = 'Safari';
+    return os + '／' + br;
+  }
+
+  function resLabel(w, h) {
+    const long = Math.max(w, h), short = Math.min(w, h);
+    if (!long) return { text: '讀不到', cls: 'tag-warn' };
+    let name = long + '×' + short;
+    if (long >= 3840) return { text: name + '（4K）', cls: 'tag-ok' };
+    if (long >= 1920) return { text: name + '（1080p，不是 4K）', cls: 'tag-bad' };
+    return { text: name + '（低於 1080p）', cls: 'tag-bad' };
+  }
+
+  function readVideo(file, videoEl) {
+    return new Promise(resolve => {
+      const url = URL.createObjectURL(file);
+      let done = false;
+      const finish = info => { if (!done) { done = true; resolve(info); } };
+      videoEl.onloadedmetadata = () => finish({ w: videoEl.videoWidth, h: videoEl.videoHeight, dur: videoEl.duration });
+      videoEl.onerror = () => finish({ w: 0, h: 0, dur: NaN, err: '手機的瀏覽器播不了這個格式' });
+      setTimeout(() => finish({ w: videoEl.videoWidth || 0, h: videoEl.videoHeight || 0, dur: videoEl.duration }), 8000);
+      videoEl.src = url;
+    });
+  }
+
+  async function showFile(file, kind) {
+    const table = document.getElementById(kind + 'Table');
+    const videoEl = document.getElementById(kind + 'Video');
+    document.getElementById(kind + 'Card').classList.remove('hidden');
+    table.innerHTML = '<tr><td>讀取中…</td><td></td></tr>';
+    const info = await readVideo(file, videoEl);
+    const mb = file.size / 1024 / 1024;
+    const dur = isFinite(info.dur) ? info.dur : NaN;
+    const mbps = isFinite(dur) && dur > 0 ? (file.size * 8 / dur / 1e6) : NaN;
+    const res = resLabel(info.w, info.h);
+    const orient = info.w && info.h ? (info.h > info.w ? '直的' : '橫的') : '讀不到';
+    const rec = {
+      name: file.name, type: file.type || '（沒標）', mb: mb.toFixed(1), res: res.text,
+      dur: isFinite(dur) ? dur.toFixed(1) + ' 秒' : '讀不到',
+      mbps: isFinite(mbps) ? mbps.toFixed(1) + ' Mbps' : '讀不到', orient, err: info.err || ''
+    };
+    state[kind] = rec;
+    table.innerHTML = `
+      <tr><td>解析度</td><td><span class="tag ${res.cls}">${res.text}</span></td></tr>
+      <tr><td>方向</td><td>${orient}</td></tr>
+      <tr><td>長度</td><td>${rec.dur}</td></tr>
+      <tr><td>檔案大小</td><td>${rec.mb} MB</td></tr>
+      <tr><td>畫質（位元率）</td><td>${rec.mbps}<div class="note">4K 一般約 35～100 Mbps；明顯低很多代表被壓縮過</div></td></tr>
+      <tr><td>格式</td><td>${rec.type}</td></tr>
+      <tr><td>檔名</td><td style="word-break:break-all;">${file.name}</td></tr>
+      ${rec.err ? `<tr><td>注意</td><td>${rec.err}</td></tr>` : ''}`;
+    updateSummary();
+  }
+
+  document.getElementById('camInput').addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    camFile = f;
+    state.save = '還沒按';
+    document.getElementById('saveMsg').textContent = '';
+    showFile(f, 'cam');
+  });
+  document.getElementById('pickInput').addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (f) showFile(f, 'pick');
+  });
+
+  document.getElementById('saveBtn').addEventListener('click', async () => {
+    const msg = document.getElementById('saveMsg');
+    if (!camFile) return;
+    const name = camFile.name || ('測試影片_' + Date.now() + '.mp4');
+    const file = camFile.name ? camFile : new File([camFile], name, { type: camFile.type || 'video/mp4' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+        state.save = '用分享選單：使用者有完成分享動作';
+        msg.innerHTML = '✔ 已跳出分享選單。請到相簿確認有沒有存進去，再回答第 2 題。';
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          state.save = '用分享選單：使用者取消了';
+          msg.textContent = '已取消。要存的話再按一次。';
+        } else {
+          state.save = '用分享選單：失敗（' + err.name + '：' + err.message + '）';
+          msg.textContent = '分享失敗：' + err.message + '。改用下載方式…';
+          downloadFallback(file, msg);
+        }
+      }
+    } else {
+      downloadFallback(file, msg);
+    }
+    updateSummary();
+  });
+
+  function downloadFallback(file, msg) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(file);
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    if (!state.save.startsWith('用分享選單：失敗')) state.save = '這支手機不支援分享選單，改用下載';
+    else state.save += '，改用下載';
+    msg.innerHTML += '<br>已改用下載。iPhone 會存到「檔案」App，不是相簿；Android 通常在「下載」資料夾。';
+    updateSummary();
+  }
+
+  document.querySelectorAll('.choices').forEach(group => {
+    group.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      group.querySelectorAll('button').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      state.answers[group.dataset.q] = b.textContent;
+      updateSummary();
+    }));
+  });
+  document.getElementById('notes').addEventListener('input', updateSummary);
+
+  function recText(r) {
+    if (!r) return '（沒有）';
+    return `${r.res}，${r.orient}，${r.dur}，${r.mb} MB，${r.mbps}，${r.type}` + (r.err ? `，${r.err}` : '');
+  }
+
+  function updateSummary() {
+    const a = state.answers;
+    const lines = [
+      '【相機按鈕測試結果】',
+      '手機：' + deviceLabel(),
+      '相機拍的：' + recText(state.cam),
+      '從相簿選的：' + recText(state.pick),
+      '存到手機的方式：' + state.save,
+      '1. 拍完還沒存，相簿有沒有：' + (a.q1 || '沒回答'),
+      '2. 按存之後，相簿有沒有：' + (a.q2 || '沒回答'),
+      '3. 順不順：' + (a.q3 || '沒回答'),
+      '其他：' + (document.getElementById('notes').value.trim() || '（無）'),
+      '分享功能：' + (navigator.canShare ? '有' : '沒有') + '｜安全連線：' + (window.isSecureContext ? '是' : '否'),
+      '時間：' + new Date().toLocaleString('zh-TW', { hour12: false })
+    ];
+    document.getElementById('summary').value = lines.join('\n');
+  }
+
+  document.getElementById('copyBtn').addEventListener('click', async () => {
+    const box = document.getElementById('summary');
+    const msg = document.getElementById('copyMsg');
+    try {
+      await navigator.clipboard.writeText(box.value);
+      msg.textContent = '✔ 已複製，請貼到 LINE 傳給總部。';
+    } catch (e) {
+      box.removeAttribute('readonly');
+      box.focus(); box.select();
+      box.setAttribute('readonly', '');
+      msg.textContent = '自動複製失敗，文字已選起來，請長按「拷貝」。';
+    }
+  });
+
+  updateSummary();
+</script>
+</body>
+</html>
