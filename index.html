@@ -414,9 +414,36 @@
         }
         sessionStorage.setItem('pin_' + INITIAL_TOKEN, pin);
         applyAppData(res);
+        startViewTimer(pin);
       }, function(msg) {
         renderPinGate('系統連線錯誤：' + msg);
       });
+    }
+
+    // 2026-12-20 後台統計：畫面實際顯示滿 7 秒才記一次瀏覽（切到別的 App、鎖螢幕、分頁在背景都不算秒數）；
+    // 同一台手機同一天只送一次，後端也會擋同分校同一天重複。送失敗不影響分校操作。
+    const VIEW_MIN_MS = 7000;
+    let viewTimerStarted = false;
+    function startViewTimer(pin) {
+      if (viewTimerStarted) return;
+      viewTimerStarted = true;
+      const d = new Date();
+      const day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const key = 'viewlog_' + INITIAL_TOKEN + '_' + day;
+      try { if (localStorage.getItem(key)) return; } catch (e) {}
+      let shown = 0;
+      let last = Date.now();
+      const tick = setInterval(function() {
+        const now = Date.now();
+        // 每次最多加 2 秒：手機鎖屏時計時器會停，醒來那一下不能整段算進去
+        if (document.visibilityState === 'visible') shown += Math.min(now - last, 2000);
+        last = now;
+        if (shown < VIEW_MIN_MS) return;
+        clearInterval(tick);
+        callApi({ action: 'view', token: INITIAL_TOKEN, pin: pin }, function(res) {
+          if (res && res.ok) { try { localStorage.setItem(key, '1'); } catch (e) {} }
+        }, function() {});
+      }, 1000);
     }
 
     function applyAppData(res) {
