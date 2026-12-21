@@ -795,7 +795,7 @@
       const shotKeys = (shotIndex && shotIndex[t.code]) || [];
       const segs = t.segments.map((s, i) => {
         const k = shotKeys[i];
-        const img = k ? `<img class="shot-thumb" src="shots/${encodeURIComponent(k)}.png" alt="構圖示意" onclick="openShot('${encodeURIComponent(k)}')" />` : '';
+        const img = k ? `<img class="shot-thumb" src="shots/${encodeURIComponent(k)}.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='shots/${encodeURIComponent(k)}.png'}" alt="構圖示意" onclick="openShot('${encodeURIComponent(k)}')" />` : '';
         return `
         <div class="script-segment" style="${img ? 'display:flex; gap:10px; align-items:flex-start;' : ''}">
           ${img}
@@ -907,6 +907,7 @@
             <li>選<b>安靜的房間</b>，關冷氣、電扇；有領夾式麥克風最好。</li>
             <li>光從<b>正前方</b>來，不要背對窗戶；臉要亮、看得清楚。</li>
             <li>綠幕要<b>拉平、沒有皺摺</b>，衣服不要穿綠色。</li>
+            <li>可以的話，<b>到和主題有關的真實地方拍</b>：講文具就坐在書桌前、講家具就站到真的家具旁、講食物就到餐桌或廚房，<b>有實物就拿起來比</b>。觀眾看到真的東西比較容易記住，也比綠幕更吸引人。</li>
           </ul>
         </div>
         <div class="card">
@@ -935,8 +936,26 @@
     }
     function openShot(k) {
       const o = document.getElementById('shotOverlay');
-      document.getElementById('shotOverlayImg').src = 'shots/' + k + '.png';
+      // 2026-12-21 構圖改照片版（scripts/shot_photo_diagrams.py 出 jpg）；沒有照片版的種類退回 shot_diagrams.py 的 png
+      const ov = document.getElementById('shotOverlayImg');
+      ov.onerror = function () { if (!ov.dataset.f) { ov.dataset.f = 1; ov.src = 'shots/' + k + '.png'; } };
+      ov.dataset.f = '';
+      ov.src = 'shots/' + k + '.jpg';
       o.style.display = 'flex';
+    }
+
+    // 2026-12-21 使用者決定：網頁不放相機按鈕，所有手機都請用手機自己的「相機」App 拍
+    // （iPhone 網頁開相機只有 480×360；Android 各牌子行為不一，免得分校一直問「我的手機能不能用」）。
+    // 只在手機顯示，電腦不顯示。上傳照舊走 Google 表單。
+    function isPhone() {
+      const ua = navigator.userAgent || '';
+      return /iPhone|iPad|iPod|Android/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    }
+    function renderCameraHelp() {
+      if (!isPhone()) return '';
+      return `<div style="margin-top:12px; font-size:14px; line-height:1.7; background:var(--surface-soft); border-radius:10px; padding:10px 12px;">
+          📹 <b>還沒拍？</b>請直接打開手機的<b>「相機」App</b> 錄影（畫質最好），拍好再回來按下方「上傳影片」，從相簿選影片。
+        </div>`;
     }
 
     function renderUpload() {
@@ -990,8 +1009,9 @@
         bodyHtml = `
           ${state}
           <div style="margin-top:12px; font-size:13px; color:var(--text-muted); line-height:1.6;">
-            點擊下方按鈕後，系統會開啟貴分校專屬上傳表單，並<b>自動帶入「${esc(appData.branchName)}」與本主題（${esc(t.code)}）</b>（支援手機直接錄影或相簿多選，單檔最高 1 GB）。
+            點擊下方按鈕後，系統會開啟貴分校專屬上傳表單，並<b>自動帶入「${esc(appData.branchName)}」與本主題（${esc(t.code)}）</b>（從手機相簿選影片，可多選，單檔最高 1 GB）。
           </div>
+          ${renderCameraHelp()}
           ${extraNote}
           <div class="btn-row">
             <a class="${btnClass}" href="${buildFormUrl(t.code)}" target="_blank" rel="noopener">${btnText}</a>
