@@ -226,6 +226,7 @@
     .tc-chip.ok { background: var(--success-soft); color: var(--success); border-color: #a7f3d0; }
     .tc-chip.bad { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
     .tc-chip.pri { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; }
+    .demo-btn { margin-top: 8px; padding: 8px 14px; font-size: 14px; font-weight: 700; color: #6D28D9; background: #F3EEFF; border: 1px solid #C9B6F5; border-radius: 999px; cursor: pointer; }
     .shot-thumb { width: 64px; flex: none; border-radius: 6px; border: 1px solid var(--border); cursor: zoom-in; background: #fff; }
     .guide-list { margin: 6px 0 0; padding-left: 20px; line-height: 1.75; font-size: 14px; }
     .guide-list b { color: var(--text); }
@@ -299,6 +300,11 @@
   <div id="shotOverlay" onclick="this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:200; align-items:center; justify-content:center; flex-direction:column; gap:10px;">
     <img id="shotOverlayImg" alt="構圖示意" style="max-width:88vw; max-height:80vh; border-radius:12px; background:#fff;" />
     <div style="color:#fff; font-size:14px;">點一下關閉</div>
+  </div>
+
+  <div id="demoOverlay" onclick="if(event.target.id!=='demoVideo')closeDemo()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:200; align-items:center; justify-content:center; flex-direction:column; gap:10px;">
+    <video id="demoVideo" controls playsinline loop preload="none" style="max-width:94vw; max-height:84vh; border-radius:12px; background:#f4f6fa;"></video>
+    <button class="btn btn-outline" style="background:#fff; flex:none; width:auto; padding:10px 28px;" onclick="closeDemo()">關閉示範</button>
   </div>
 
   <div id="prompterOverlay" class="prompter-overlay">
@@ -805,6 +811,7 @@
             ${s.card ? `<span class="card-tag">字卡：${esc(s.card)}</span>` : ''}
           </div>
           <div style="font-size:15px; line-height:1.6;">${esc(s.text)}</div>
+          ${DEMO_KEYS.includes(k) ? `<button class="demo-btn" onclick="openDemo('${k}')">▶ 看示範</button>` : ''}
           </div>
         </div>`;
       }).join('');
@@ -933,6 +940,19 @@
       const lv = levelIndex[code];
       if (!lv) return '';
       return `<span class="tc-chip lv lv${lv}">${'★'.repeat(lv)}${'☆'.repeat(3 - lv)} ${LEVEL_TEXT[lv]}</span>`;
+    }
+    // 2026-12-29 運鏡示範短片（3D 假人）：shots/demo/<構圖圖名>.mp4，只有這 5 種運鏡有
+    const DEMO_KEYS = ['1_push_waist_chest', '1_pull_chest_waist', '2_pan_other', '2_pan_back', '2_push'];
+    function openDemo(k) {
+      const v = document.getElementById('demoVideo');
+      v.src = 'shots/demo/' + k + '.mp4';
+      document.getElementById('demoOverlay').style.display = 'flex';
+      const p = v.play(); if (p) p.catch(() => {});   // 手機擋自動播放時，按播放鍵就好
+    }
+    function closeDemo() {
+      const v = document.getElementById('demoVideo');
+      v.pause(); v.removeAttribute('src'); v.load();
+      document.getElementById('demoOverlay').style.display = 'none';
     }
     function openShot(k) {
       const o = document.getElementById('shotOverlay');
