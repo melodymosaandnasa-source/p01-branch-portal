@@ -695,7 +695,8 @@
       if (lv) c.push(lv);
       if (item.isNew) c.push('<span class="tc-chip new">🆕 新</span>');
       if (item.assigned) c.push('<span class="tc-chip pri">總部指定</span>');
-      else if ((appData.rejections || []).some(r => r.topicCode === item.code)) c.push('<span class="tc-chip bad">⚠️ 需補拍</span>');
+      if (isRejected(item)) c.push('<span class="tc-chip bad">⚠️ 需補拍</span>');
+      else if (item.assigned) { if (isSubmitted(item)) c.push('<span class="tc-chip ok">✔ 已交件</span>'); }
       else if (item.myClaim) c.push(item.myClaim.status === '已交件' ? '<span class="tc-chip ok">✔ 已交件</span>' : '<span class="tc-chip ok">✔ 已認領</span>');
       else if (item.regionQuota === 0) c.push('<span class="tc-chip">不限名額</span>');
       else if (item.regionRemaining > 0) c.push(`<span class="tc-chip">剩 ${item.regionRemaining}/${item.regionQuota}</span>`);
@@ -754,9 +755,20 @@
     function cycleFont() { fontStep = (fontStep + 1) % FONT_STEPS.length; localStorage.setItem('p01FontStep', fontStep); applyFont(); }
     applyFont();
 
+    // 2026-12-29 總部指定的腳本沒有認領紀錄，改看本校送審清單（用文案標題對應腳本）判斷有沒有交過；初檢退件的不算交件
+    let capIndex = {};
+    const normTitle = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    const isRejected = item => (appData.rejections || []).some(r => r.topicCode === item.code);
+    function isSubmitted(item) {
+      if (isRejected(item)) return false;
+      if (item.myClaim && item.myClaim.status === '已交件') return true;
+      const names = [item.code, item.title, capIndex[item.code]].filter(Boolean).map(normTitle);
+      return (appData.submissions || []).some(s => names.includes(normTitle(s.title)));
+    }
+
     function topicOptionLabel(item) {
       let tag = '';
-      if (item.assigned) tag = ' · 總部指定';
+      if (item.assigned) tag = ' · 總部指定' + (isSubmitted(item) ? ' · ✔已交件' : '');
       else if (item.myClaim) tag = item.myClaim.status === '已交件' ? ' · ✔已交件' : ' · ✔已認領';
       else if (item.regionQuota === 0) tag = ' · 不限名額';
       else if (item.regionRemaining > 0) tag = ` · ${appData.branchRegion}剩 ${item.regionRemaining}/${item.regionQuota}`;
@@ -888,7 +900,8 @@
       let statusBox = '';
       let actions = '';
       if (t.assigned) {
-        statusBox = `<div class="quota-box"><span>總部指定本校拍攝（免佔區名額）</span><span class="badge badge-primary">總部指定</span></div>`;
+        const sent = isSubmitted(t);
+        statusBox = `<div class="quota-box"><span>${sent ? '總部指定，本校已完成交件' : '總部指定本校拍攝（免佔區名額）'}</span><span class="badge ${sent ? 'badge-success' : 'badge-primary'}">${sent ? '✔ 已交件' : '總部指定'}</span></div>`;
         actions = `
           <div class="btn-row">
             <button class="btn btn-primary" onclick="openPrompter()">📺 開啟大字提詞機</button>
@@ -1058,6 +1071,8 @@
     let idIndex = {};
     fetch('shots/ids.json?v=' + Date.now()).then(r => r.ok ? r.json() : {})
       .then(j => { idIndex = j || {}; if (appData) render(); }).catch(() => {});
+    fetch('shots/captions.json?v=' + Date.now()).then(r => r.ok ? r.json() : {})
+      .then(j => { capIndex = j || {}; if (appData) render(); }).catch(() => {});
     function tid(code, fallback) {
       return idIndex[code] ? `<span class="tid">${esc(idIndex[code])}</span>` : (fallback ? `[${esc(code)}] ` : '');
     }
@@ -1146,7 +1161,7 @@
       if (t.canUpload) {
         // 2026-12-18 依狀態換說法（使用者決定 C：表單多一題「第一次／補傳／整支重拍」，由分校自己選）
         const rej = (appData.rejections || []).find(r => r.topicCode === t.code);
-        const done = t.myClaim && t.myClaim.status === '已交件';
+        const done = isSubmitted(t);
         let state, btnText, btnClass = 'btn btn-primary';
         if (rej) {
           const why = [];
