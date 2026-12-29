@@ -211,6 +211,11 @@
     .wheel-row { height: 84px; scroll-snap-align: center; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; cursor: pointer; color: var(--text-muted); transition: color .15s; }
     .wheel-row.on { color: var(--text); }
     .wheel-title { font-size: 17px; font-weight: 800; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .tid { display:inline-block; font-family:Consolas,Menlo,monospace; font-weight:800; font-size:.92em; letter-spacing:.5px; color:var(--primary); border:1.5px solid currentColor; border-radius:6px; padding:0 6px; margin-right:6px; white-space:nowrap; }
+    .find-row { display:flex; gap:8px; margin-top:8px; }
+    .find-row input { flex:1; min-width:0; height:44px; padding:0 12px; font-size:16px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text); }
+    .find-row button { width:64px; height:44px; border:none; border-radius:10px; background:var(--primary); color:#fff; font-size:16px; font-weight:800; cursor:pointer; }
+    .find-msg { margin-top:6px; font-size:14px; font-weight:700; color:#991b1b; }
     .wheel-chips { margin-top: 5px; display: flex; gap: 6px; font-size: 12px; }
     .wheel-band { position: absolute; left: 6px; right: 6px; top: 168px; height: 84px; border-top: 2px solid var(--primary); border-bottom: 2px solid var(--primary); border-radius: 4px; pointer-events: none; }
     .wheel-fade { position: absolute; left: 0; right: 0; height: 168px; pointer-events: none; }
@@ -539,6 +544,7 @@
     }
 
     function switchTab(tab) {
+      if (tab !== currentTab) { findText = ''; findMsg = ''; }
       currentTab = tab;
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       render();
@@ -590,10 +596,10 @@
       const pos = idxs.indexOf(cur);
       const rows = idxs.map(i => [appData.topics[i], i]).map(([it, i]) => `
         <div class="wheel-row ${i === cur ? 'on' : ''}" data-i="${i}" onclick="wheelGo(this.parentElement, ${i}, true)">
-          <div class="wheel-title">${esc(it.title || it.code)}</div>
+          <div class="wheel-title">${tid(it.code)}${esc(it.title || it.code)}</div>
           <div class="wheel-chips">${topicChips(it)}</div>
         </div>`).join('');
-      return `<div class="wheel-wrap">
+      return `${finder(idxs)}<div class="wheel-wrap">
           <div class="wheel" data-wheel="1">${rows}</div>
           <div class="wheel-band"></div><div class="wheel-fade top"></div><div class="wheel-fade bottom"></div>
         </div>
@@ -642,7 +648,7 @@
       else if (item.regionQuota === 0) tag = ' · 不限名額';
       else if (item.regionRemaining > 0) tag = ` · ${appData.branchRegion}剩 ${item.regionRemaining}/${item.regionQuota}`;
       else tag = ` · ⛔${appData.branchRegion}已額滿`;
-      return `${item.isNew ? '🆕 ' : ''}[${item.code}] ${item.title}${tag}`;
+      return `${item.isNew ? '🆕 ' : ''}${idIndex[item.code] || '[' + item.code + ']'} ${item.title}${tag}`;
     }
 
     function renderTasks() {
@@ -657,7 +663,7 @@
           html += `
             <div class="card card-new">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <b>[${esc(t.code)}] ${esc(t.title)}</b>
+                <b>${tid(t.code, true)}${esc(t.title)}</b>
                 <span class="badge badge-new">NEW</span>
               </div>
               <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
@@ -679,7 +685,7 @@
           html += `
             <div class="card card-claim">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <b>[${esc(c.topicCode)}] ${esc(c.topicTitle)}</b>
+                <b>${tid(c.topicCode, true)}${esc(c.topicTitle)}</b>
                 <span class="badge badge-primary">認領中</span>
               </div>
               <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
@@ -709,7 +715,7 @@
           html += `
             <div class="card card-alert">
               <div style="display:flex; justify-content:space-between; align-items:center;">
-                <b>主題：${esc(r.topicCode)}</b>
+                <b>${tid(r.topicCode, true)}${esc((appData.topics.find(x => x.code === r.topicCode) || {}).title || r.topicCode)}</b>
                 <span class="badge badge-danger">需補拍</span>
               </div>
               <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">更新：${esc(r.updatedAt)}</div>
@@ -835,7 +841,7 @@
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
             <div style="display:flex; align-items:center; gap:6px;">
-              <b>口播腳本</b>
+              <b>口播腳本</b>${tid(t.code)}
               ${t.isNew ? '<span class="badge badge-new">NEW</span>' : ''}
             </div>
             <span class="badge badge-neutral">${t.publishedAt ? `上架 ${esc(t.publishedAt)} · ` : ''}預估 ${esc(t.estSeconds)} 秒</span>
@@ -934,6 +940,36 @@
     let levelIndex = {};
     fetch('shots/levels.json?v=' + Date.now()).then(r => r.ok ? r.json() : {})
       .then(j => { levelIndex = j || {}; if (appData) render(); }).catch(() => {});
+    // 2026-12-29 腳本編號（使用者選定）：難易度 2 個英文字＋4 位數（EA0009），scripts/script_numbers.py 產生 shots/ids.json。
+    // 只給人看和搜尋用；認領、表單、雲端資料夾仍用主題代碼。讀不到編號檔時照舊顯示主題代碼。
+    let idIndex = {};
+    fetch('shots/ids.json?v=' + Date.now()).then(r => r.ok ? r.json() : {})
+      .then(j => { idIndex = j || {}; if (appData) render(); }).catch(() => {});
+    function tid(code, fallback) {
+      return idIndex[code] ? `<span class="tid">${esc(idIndex[code])}</span>` : (fallback ? `[${esc(code)}] ` : '');
+    }
+    // 找腳本：數字不重複，所以 EA0009、0009、9、T09 都找得到同一支；其他文字比對標題
+    let findText = '', findMsg = '';
+    function finder(idxs) {
+      return `<form class="find-row" onsubmit="findTopic(this, '${idxs.join(',')}'); return false;">
+          <input type="search" enterkeyhint="search" autocomplete="off" aria-label="輸入編號或標題找腳本" placeholder="輸入編號找腳本，例：0009" value="${esc(findText)}" />
+          <button type="submit">找</button>
+        </form>${findMsg ? `<div class="find-msg" role="status">${esc(findMsg)}</div>` : ''}`;
+    }
+    function findTopic(form, list) {
+      findText = form.querySelector('input').value.trim();
+      findMsg = '';
+      if (!findText) { render(); return; }
+      const idxs = list.split(',').map(Number);
+      const m = findText.match(/^[A-Za-z]{0,3}\s*0*(\d{1,4})$/);
+      const q = findText.toLowerCase();
+      const hit = (t) => m ? Number((idIndex[t.code] || '').slice(2)) === Number(m[1]) : (t.title + ' ' + t.code).toLowerCase().includes(q);
+      const i = idxs.find(k => hit(appData.topics[k]));
+      if (i !== undefined) selectedTopicIdx = i;
+      else if (appData.topics.some(hit)) findMsg = '這支還沒認領，請先到「腳本提詞」認領，才能上傳。';
+      else findMsg = '找不到「' + findText + '」，請確認編號，或看看是不是還沒開放給貴分校。';
+      render();
+    }
     const LEVEL_TEXT = { 1: '入門', 2: '進階', 3: '挑戰' };
     function levelChip(code) {
       const lv = levelIndex[code];
@@ -1066,7 +1102,7 @@
 
     function openPrompter() {
       const t = appData.topics[selectedTopicIdx] || appData.topics[0];
-      document.getElementById('prompterTitle').textContent = t.title;
+      document.getElementById('prompterTitle').textContent = (idIndex[t.code] ? idIndex[t.code] + '　' : '') + t.title;
       const body = document.getElementById('prompterBody');
       body.innerHTML = t.segments.map(s => `<p style="margin:0 0 28px;">${esc(s.text)}</p>`).join('');
       body.scrollTop = 0;
