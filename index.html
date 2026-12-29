@@ -216,6 +216,16 @@
       border-radius: 10px;
       padding: 10px 12px;
     }
+    /* 上傳前檢查影片 */
+    .vc-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .vc-item { border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.6; border: 1px solid transparent; }
+    .vc-item b { overflow-wrap: anywhere; }
+    .vc-ok { background: var(--success-soft); color: #1d5d3b; border-color: #b5dec6; }
+    .vc-bad { background: var(--danger); color: #fff; }
+    .vc-unknown { background: var(--warning-soft); color: #7a4f10; border-color: #ecd9a8; }
+    .vc-pick { position: relative; cursor: pointer; }
+    .vc-pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .vc-pick:focus-within { outline: 3px solid var(--primary); outline-offset: 2px; }
     .muted-box {
       background: var(--bg);
       border-color: var(--border);
@@ -1137,7 +1147,92 @@
     function renderCameraHelp() {
       if (!isPhone()) return '';
       return `<div class="helper-box">
-          📹 <b>還沒拍？</b>請直接打開手機的<b>「相機」App</b> 錄影（畫質最好），拍好再回來按下方「上傳影片」，從相簿選影片。
+          📹 <b>還沒拍？</b>請直接打開手機的<b>「相機」App</b> 錄影（畫質最好），拍好再回來按下方「選影片檢查」，從相簿選影片。
+        </div>`;
+    }
+
+    // 2026-12-29 上傳前先檢查影片（使用者決定：不是 4K、橫拍就擋下；手機讀不到的放行，由總部初檢）。
+    // 只在手機裡讀影片的寬高，不上傳。真正的上傳在 Google 表單，要再選一次影片，所以總部初檢照樣要做。
+    const MIN_LONG = 3840, MIN_SHORT = 2160, CHECK_TIMEOUT = 15000;
+    let videoChecks = {};   // 主題代碼 → { busy, items:[{name, kind, text}] }
+    let checkSeq = 0;
+
+    function readVideoSize(file) {
+      return new Promise(resolve => {
+        const v = document.createElement('video');
+        const url = URL.createObjectURL(file);
+        let timer = null, done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          const size = { w: v.videoWidth || 0, h: v.videoHeight || 0 };
+          v.onloadedmetadata = v.onerror = null;
+          v.removeAttribute('src');
+          v.load();
+          URL.revokeObjectURL(url);
+          resolve(size);
+        };
+        timer = setTimeout(finish, CHECK_TIMEOUT);
+        v.preload = 'metadata';
+        v.muted = true;
+        v.playsInline = true;
+        v.onloadedmetadata = finish;
+        v.onerror = finish;
+        v.src = url;
+        v.load();
+      });
+    }
+
+    function judgeVideo(w, h) {
+      if (!w || !h) return { kind: 'unknown', text: '手機讀不到這支的畫質，可以照常上傳，由總部檢查。' };
+      const bad = [];
+      if (w >= h) bad.push('這支是橫的，請把手機拿直的重拍');
+      if (Math.max(w, h) < MIN_LONG || Math.min(w, h) < MIN_SHORT) bad.push('這支不是 4K（' + w + '×' + h + '），請改成 4K 重拍');
+      return bad.length ? { kind: 'bad', text: bad.join('；') + '。' } : { kind: 'ok', text: '直拍、4K，可以上傳。' };
+    }
+
+    async function checkVideos(input, topicCode) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      const seq = ++checkSeq;
+      videoChecks[topicCode] = { busy: true, seq: seq, items: [] };
+      render();
+      const items = [];
+      for (const f of files) {
+        const s = await readVideoSize(f);
+        items.push(Object.assign({ name: f.name || '影片' }, judgeVideo(s.w, s.h)));
+      }
+      if (!videoChecks[topicCode] || videoChecks[topicCode].seq !== seq) return;   // 檢查途中又重選，舊結果不要
+      videoChecks[topicCode] = { busy: false, seq: seq, items: items };
+      if (currentTab !== 'upload') return;
+      render();
+      const first = document.querySelector('.vc-list');
+      if (first) first.scrollIntoView({ block: 'center' });
+    }
+
+    function renderVideoCheck(code, btnText, btnClass) {
+      const c = videoChecks[code];
+      const picker = (text, cls) => `<label class="btn ${cls} vc-pick">${text}<input type="file" accept="video/*" multiple aria-label="選影片檢查" onchange="checkVideos(this,'${esc(code)}')"></label>`;
+      if (!c) {
+        return `<div class="helper-box"><b>步驟 2：先檢查影片</b><br>選這次要上傳的影片，確認是直拍、4K。這一步不會上傳。</div>
+          <div class="btn-row">${picker('🔍 選影片檢查', 'btn-primary')}</div>`;
+      }
+      if (c.busy) return `<div class="helper-box" role="status"><b>檢查中…</b><br>影片大的話要等一下，請不要關掉頁面。</div>`;
+      const icon = { ok: '✔', bad: '✕', unknown: '？' };
+      const list = `<div class="vc-list" role="status">${c.items.map(i => `<div class="vc-item vc-${i.kind}"><b>${icon[i.kind]} ${esc(i.name)}</b><br>${esc(i.text)}</div>`).join('')}</div>`;
+      if (c.items.some(i => i.kind === 'bad')) {
+        const lowRes = c.items.some(i => i.text.includes('不是 4K'));
+        return `${list}
+          ${lowRes ? `<div class="helper-box muted-box"><b>怎麼改成 4K</b><br>iPhone：設定 → 相機 → 錄影 → 4K<br>Android：相機的錄影設定選 UHD／4K</div>` : ''}
+          <div class="btn-row">${picker('🔍 重拍後再選一次', 'btn-primary')}</div>
+          <div style="margin-top:8px; font-size:13px; color:var(--text-muted); line-height:1.6;">有一支沒過就不能上傳。選錯影片的話，重新選就好。</div>`;
+      }
+      return `${list}
+        <div class="helper-box muted-box"><b>步驟 3：上傳</b><br>到表單裡要再選一次，請選<b>剛剛檢查過的${c.items.length > 1 ? '那 ' + c.items.length + ' 支' : '那一支'}影片</b>。</div>
+        <div class="btn-row">
+          <a class="${btnClass}" href="${buildFormUrl(code)}" target="_blank" rel="noopener">${btnText}</a>
+          ${picker('換影片', 'btn-outline')}
         </div>`;
     }
 
@@ -1192,13 +1287,11 @@
         bodyHtml = `
           ${state}
           <div style="margin-top:12px; font-size:13px; color:var(--text-muted); line-height:1.6;">
-            點擊下方按鈕後，系統會開啟貴分校專屬上傳表單，並<b>自動帶入「${esc(appData.branchName)}」與本主題（${esc(t.code)}）</b>（從手機相簿選影片，可多選，單檔最高 1 GB）。
+            檢查通過後會出現上傳按鈕，點了會開啟貴分校專屬上傳表單，並<b>自動帶入「${esc(appData.branchName)}」與本主題（${esc(t.code)}）</b>（從手機相簿選影片，可多選，單檔最高 1 GB）。
           </div>
-          ${renderCameraHelp()}
+          ${videoChecks[t.code] ? '' : renderCameraHelp()}
           ${extraNote}
-          <div class="btn-row">
-            <a class="${btnClass}" href="${buildFormUrl(t.code)}" target="_blank" rel="noopener">${btnText}</a>
-          </div>`;
+          ${renderVideoCheck(t.code, btnText, btnClass)}`;
       } else if (t.canClaim) {
         bodyHtml = `
           <div class="quota-box">
