@@ -228,13 +228,22 @@
     .tc-chip.pri { background: var(--primary-soft); color: var(--primary); border-color: #bfdbfe; }
     .demo-btn { margin-top: 8px; padding: 8px 14px; font-size: 14px; font-weight: 700; color: #6D28D9; background: #F3EEFF; border: 1px solid #C9B6F5; border-radius: 999px; cursor: pointer; }
     .shot-thumb { width: 64px; flex: none; border-radius: 6px; border: 1px solid var(--border); cursor: zoom-in; background: #fff; }
-    .guide-list { margin: 6px 0 0; padding-left: 20px; line-height: 1.75; font-size: 14px; }
-    .guide-list b { color: var(--text); }
-    .guide-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
-    .guide-fig { text-align: center; font-size: 13px; color: var(--text-muted); }
-    .guide-fig svg { width: 100%; height: auto; display: block; border-radius: 10px; }
-    .guide-ok { color: var(--success); font-weight: 700; }
-    .guide-bad { color: var(--danger); font-weight: 700; }
+    /* 拍攝須知：2026-12-29 使用者選 C 大膽海報（樣張在 _測試/2026-12-29_拍攝須知改版） */
+    .gd section { --c:#2563eb; --s:#eff6ff; --d:#1e3a8a; border-radius:16px; margin-bottom:14px; overflow:hidden; background:#fff; }
+    .gd .gs-pos { --c:#dc2626; --s:#fef2f2; --d:#991b1b; } .gd .gs-safe { --c:#c2410c; --s:#fff7ed; --d:#9a3412; }
+    .gd .gs-env { --c:#047857; --s:#ecfdf5; --d:#065f46; } .gd .gs-act { --c:#6d28d9; --s:#f5f3ff; --d:#4c1d95; }
+    .gd ul { list-style:none; margin:0; padding:0; } .gd .gh { display:flex; align-items:center; gap:8px; font-weight:800; font-size:17px; }
+    .gd .gh em { margin-left:auto; font-style:normal; font-size:12px; padding:3px 10px; border-radius:99px; }
+    .gd .gk { font-size:16px; font-weight:800; line-height:1.45; color:#111827; } .gd .gt { font-size:14px; line-height:1.7; color:#4b5563; margin-top:3px; } .gd .gt b { color:#111827; }
+    .gd .gn { display:inline-block; margin-top:6px; font-size:13px; font-weight:700; line-height:1.5; color:#b91c1c; background:#fee2e2; border-radius:8px; padding:3px 9px; }
+    .gd .gc { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .gd .gc div { text-align:center; border-radius:12px; padding:10px 4px; } .gd .gc b { display:block; font-size:24px; line-height:1.15; } .gd .gc span { font-size:12px; font-weight:700; }
+    .gd .gf { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .gd .gf>div { text-align:center; font-size:13px; line-height:1.5; border-radius:12px; padding:8px; } .gd .gf svg { width:100%; display:block; border-radius:8px; margin-bottom:6px; } .gd .gf b { display:block; font-size:15px; }
+    .gd .ok { background:#ecfdf5; color:#065f46; border:2px solid #10b981; } .gd .bad { background:#fef2f2; color:#991b1b; border:2px solid #ef4444; }
+    .gd .gsafe { max-width:240px; margin:0 auto; } .gd .gsafe svg { display:block; border-radius:10px; }
+    .gd-c section { background:var(--c); padding:18px 14px 14px; border-radius:22px; } .gd-c .gh { color:#fff; font-size:22px; gap:4px 6px; flex-wrap:wrap; white-space:nowrap; padding:0 4px 12px; } .gd-c .gi { font-size:22px; } .gd-c .gh em { background:#fde047; color:#7f1d1d; font-size:12px; padding:3px 8px; }
+    .gd-c .gs-set { --c:#1d4ed8; } .gd-c .gs-safe { --c:#fbbf24; --d:#78350f; } .gd-c .gs-safe .gh { color:#451a03; }
+    .gd-c .gc { padding-bottom:10px; } .gd-c .gc div { background:#fde047; color:#1e3a8a; } .gd-c .gc b { font-size:28px; font-weight:900; }
+    .gd-c li { background:#fff; border-radius:14px; padding:12px 14px; margin-bottom:8px; } .gd .gk span { display:inline-block; } .gd .gk span, .gd .gf>div { text-wrap:balance; } .gd .gt { text-wrap:pretty; } .gd-c .gk { font-size:18px; font-weight:900; color:var(--d); } .gd-c .gn { background:#111827; color:#fff; } .gd-c .gf { padding-top:4px; } .gd-c .gsafe { padding-top:6px; }
     .card-tag { background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 6px; font-size: 11px; margin-left: 6px; }
 
     .prompter-overlay {
@@ -881,50 +890,40 @@
         <text x="108" y="373" font-size="9" fill="#fff" text-anchor="middle" font-weight="700">右下直條：按讚、留言、分享</text>
       </svg>`;
     }
+    // 內容只寫一份，三種外觀共用。k＝重點，d＝說明，no＝不要做的事
+    const GUIDE = [
+      { id:'set', icon:'📱', t:'拍攝設定', chips:[['9:16','手機直拍'],['1x','後鏡頭主鏡頭'],['4K','一定要']], items:[
+        { k:'手機直拍，用後鏡頭 1x', no:'不要用廣角 0.5x、不要用自拍鏡頭' },
+        { k:'一定要 4K', d:'1080p 放大後會糊。<br>iPhone：設定 → 相機 → 錄影 → 4K<br>Android：相機的錄影設定選 UHD／4K' },
+        { k:'30 或 60fps 都可以，教室暗選 30fps', d:'60fps 光線不夠容易暗、雜訊多，檔案也大一倍。' },
+        { k:'有寫「景別與運鏡」才運鏡', d:'手持也可以，動作穩一點。<b>沒寫的地方手機固定拍</b>（腳架，或靠在書架、疊高的書上），鏡頭和眼睛同高。' },
+        { k:'人物保持在 IG 安全框內' },
+        { k:'開錄前擦一下鏡頭' } ]},
+      { id:'pos', icon:'🧍', t:'站位與構圖', top:'最重要', items:[
+        { k:'單人離鏡頭約 70～105 公分', d:'拍到腰部或大腿以上。<b>兩人一起拍約 150 公分</b>。' },
+        { k:'頭頂上方留約三分之一空白', d:'影片上方要放主題標題，人太近、頭太高，標題就會壓到臉。' },
+        { k:'人站在畫面正中間', d:'拿道具時放在胸口高度、在畫面內。', no:'道具不要擋到臉' } ], figs:1 },
+      { id:'safe', icon:'📐', t:'IG 安全範圍', items:[
+        { k:'道具、手勢、白板都放在白色虛線框裡', d:'紅色區域會被 IG 的帳號名稱、貼文文字、按讚留言按鈕蓋住。', no:'尤其不要放在右下角' } ], safe:1 },
+      { id:'env', icon:'🎙️', t:'收音與環境', items:[
+        { k:'選安靜的房間', d:'關冷氣、電扇；有領夾式麥克風最好。' },
+        { k:'光從正前方來', d:'臉要亮、看得清楚。', no:'不要背對窗戶' },
+        { k:'綠幕拉平、沒有皺摺', no:'衣服不要穿綠色' },
+        { k:'可以的話，到和主題有關的真實地方拍', d:'講文具就坐在書桌前、講家具就站到真的家具旁、講食物就到餐桌或廚房，<b>有實物就拿起來比</b>。觀眾看到真的東西比較容易記住，也比綠幕更吸引人。' } ]},
+      { id:'act', icon:'🎬', t:'開始與結束', items:[
+        { k:'按下錄影後停 1 秒再開口，講完停 1 秒再按停止' },
+        { k:'講錯沒關係，從那一句重講', d:'停一下再重講就好，總部會剪掉講錯的部分。' },
+        { k:'照腳本講，看提詞機就好', d:'口氣自然、有精神。' } ]},
+    ];
     function renderGuide() {
-      return `
-        <div class="card">
-          <div class="section-title">📱 拍攝設定</div>
-          <ul class="guide-list">
-            <li><b>手機直拍</b>（9:16），用後鏡頭主鏡頭 <b>1x</b>，不要用廣角 0.5x、不要用自拍鏡頭。</li>
-            <li><b>一定要 4K</b>（1080p 放大後會糊）。<b>30 或 60fps 都可以；教室比較暗時選 30fps</b>（60fps 光線不夠容易暗、雜訊多，檔案也大一倍）。iPhone：設定 → 相機 → 錄影 → 4K；Android 在相機的錄影設定選 UHD／4K。</li>
-            <li>腳本「<b>景別與運鏡</b>」有寫的地方，照著運鏡（手持也可以，動作穩一點）；<b>沒寫的地方手機固定拍</b>（腳架，或靠在書架、疊高的書上），鏡頭和眼睛同高。人物保持在 IG 安全框內。開錄前擦一下鏡頭。</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="section-title">🧍 站位與構圖（最重要）</div>
-          <ul class="guide-list">
-            <li><b>離鏡頭遠一點，約 1.5～2 公尺</b>，拍到腰部或胸口以上。</li>
-            <li><b>頭頂上方留畫面約三分之一的空白</b>：影片上方要放主題標題，人太近、頭太高，標題就會壓到臉。</li>
-            <li>人站在畫面<b>正中間</b>；拿道具時放在胸口高度、在畫面內，不要擋到臉。</li>
-          </ul>
-          <div class="guide-figs">
-            <div class="guide-fig">${guidePhone('ok')}<div class="guide-ok">✅ 這樣拍</div>頭上留空白，標題放得下</div>
-            <div class="guide-fig">${guidePhone('close')}<div class="guide-bad">❌ 太近</div>頭頂貼近上緣，標題會壓到臉</div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="section-title">📐 IG 安全範圍</div>
-          <div style="font-size:14px; line-height:1.7;">紅色區域會被 IG 的帳號名稱、貼文文字、按讚留言按鈕蓋住。<b>拿道具、比手勢、寫白板，都要在白色虛線框裡面</b>，尤其不要放在右下角。</div>
-          <div style="max-width:240px; margin:10px auto 0;">${guideSafe()}</div>
-        </div>
-        <div class="card">
-          <div class="section-title">🎙️ 收音與環境</div>
-          <ul class="guide-list">
-            <li>選<b>安靜的房間</b>，關冷氣、電扇；有領夾式麥克風最好。</li>
-            <li>光從<b>正前方</b>來，不要背對窗戶；臉要亮、看得清楚。</li>
-            <li>綠幕要<b>拉平、沒有皺摺</b>，衣服不要穿綠色。</li>
-            <li>可以的話，<b>到和主題有關的真實地方拍</b>：講文具就坐在書桌前、講家具就站到真的家具旁、講食物就到餐桌或廚房，<b>有實物就拿起來比</b>。觀眾看到真的東西比較容易記住，也比綠幕更吸引人。</li>
-          </ul>
-        </div>
-        <div class="card">
-          <div class="section-title">🎬 開始與結束</div>
-          <ul class="guide-list">
-            <li>按下錄影後<b>停 1 秒再開口</b>，講完<b>停 1 秒再按停止</b>。</li>
-            <li>講錯沒關係，<b>停一下、從那一句重講</b>就好，總部會剪掉講錯的部分。</li>
-            <li>照腳本講，看提詞機就好；口氣自然、有精神。</li>
-          </ul>
-        </div>`;
+      return `<div class="gd gd-c">` + GUIDE.map(s => `
+        <section class="gs gs-${s.id}">
+          <div class="gh"><span class="gi">${s.icon}</span><span>${s.t}</span>${s.top ? `<em>${s.top}</em>` : ''}</div>
+          ${s.chips ? `<div class="gc">${s.chips.map(c => `<div><b>${c[0]}</b><span>${c[1]}</span></div>`).join('')}</div>` : ''}
+          <ul>${s.items.map(i => `<li><div class="gk">${i.k.replace(/，/g, '，|').split('|').map(x => `<span>${x}</span>`).join('')}</div>${i.d ? `<div class="gt">${i.d}</div>` : ''}${i.no ? `<div class="gn">✕ ${i.no}</div>` : ''}</li>`).join('')}</ul>
+          ${s.figs ? `<div class="gf"><div class="ok">${guidePhone('ok')}<b>✅ 這樣拍</b>頭上留空白，標題放得下</div><div class="bad">${guidePhone('close')}<b>❌ 太近</b>頭頂貼近上緣，標題會壓到臉</div></div>` : ''}
+          ${s.safe ? `<div class="gsafe">${guideSafe()}</div>` : ''}
+        </section>`).join('') + '</div>';
     }
 
     // 2026-12-18 構圖示意圖：scripts/shot_diagrams.py 產生 shots/*.png 和 shots/topics.json（{主題代碼: [每句的圖名]}）
