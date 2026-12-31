@@ -180,14 +180,9 @@
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-outline { background: var(--surface); color: var(--text); border: 1px solid #d8d5ce; }
     .btn-soft { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-line); }
-    .btn-ghost-danger {
-      background: transparent;
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      min-height: 36px;
-      padding: 6px 12px;
-    }
+    .btn-drop { flex: 1 0 100%; width: 100%; background: var(--surface); color: var(--danger); border: 1.5px solid var(--danger); font-weight: 700; }
+    .grp .btn-row { flex-wrap: wrap; }
+    .btn-drop.mini { flex: 0 0 auto; width: auto; min-height: 40px; padding: 6px 14px; }
     @media (hover: hover) and (pointer: fine) {
       .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
       .btn-outline:hover:not(:disabled) { background: #f6f5f2; }
@@ -695,9 +690,13 @@
       });
     }
 
+    // 2026-12-31 使用者：放棄認領要清楚標註，不然找不到 → 「選腳本」放在固定列（怎麼滑都看得到），「目前進度」放整排紅框按鈕
+    const releaseBtn = (code, cls) => `<button class="btn btn-drop ${cls || ''}" ${busyAction ? 'disabled' : ''} onclick="handleRelease('${esc(code)}')">✕ 放棄認領</button>`;
+
     function handleRelease(topicCode) {
       if (busyAction) return;
-      if (!confirm('確定放棄認領「' + topicCode + '」並釋放本區名額嗎？')) return;
+      const tp = (appData.topics || []).find(x => x.code === topicCode);
+      if (!confirm('要放棄認領「' + ((tp && tp.title) || topicCode) + '」嗎？\n名額會馬上讓給其他分校。')) return;
       const pin = sessionStorage.getItem('pin_' + INITIAL_TOKEN);
       if (!pin) return renderPinGate('');
       busyAction = true;
@@ -870,7 +869,7 @@
       });
       const mine = (appData.myClaims || []).filter(c => c.status === '認領中' && !rejected.has(c.topicCode));
       const todo = mine.filter(c => !c.uploadedAt && !(appData.rechecks || []).some(x => x.topicCode === c.topicCode)).map(c => item(c.topicCode, c.topicTitle, `<p>請在 <b>${esc((c.expiresAt || '').slice(0, 10))}</b> 前上傳，過期會讓給其他分校。</p>`,
-        `<button class="btn btn-outline" onclick="openTopicTab('${esc(c.topicCode)}','script')">看腳本</button><button class="btn btn-primary" onclick="openTopicTab('${esc(c.topicCode)}','upload')">去上傳</button>`));
+        `<button class="btn btn-outline" onclick="openTopicTab('${esc(c.topicCode)}','script')">看腳本</button><button class="btn btn-primary" onclick="openTopicTab('${esc(c.topicCode)}','upload')">去上傳</button>${releaseBtn(c.topicCode)}`));
       const subs = appData.submissions || [];
       const again = new Set((appData.rechecks || []).map(x => x.topicCode));
       const shown = new Set(subs.map(x => x.topicCode));
@@ -938,15 +937,13 @@
       const title = `<b>${tid(t.code)}</b>`;
       const prompterBtn = (txt, cls) => `<button class="btn ${cls}" onclick="openPrompter()">${txt}</button>`;
       const uploadBtn = `<button class="btn btn-primary" onclick="switchTab('upload')">去上傳影片</button>`;
-      let release = '';
       if (t.assigned) {
         const sent = isSubmitted(t);
         actionBar(title + (sent ? '總部指定，已完成交件' : '總部指定本校拍攝'), `<span class="badge ${sent ? 'badge-success' : 'badge-primary'}">${sent ? '✔ 已交件' : '總部指定'}</span>`, prompterBtn('📺 大字提詞機', 'btn-outline') + uploadBtn);
       } else if (t.myClaim) {
         const isDone = t.myClaim.status === '已交件';
         const dl = t.myClaim.expiresAt ? t.myClaim.expiresAt.slice(0, 10) : '';
-        actionBar(title + (isDone ? '本校已完成交件' : `保留至 ${esc(dl)}`), `<span class="badge ${isDone ? 'badge-success' : 'badge-primary'}">${isDone ? '✔ 已交件' : '✔ 已認領'}</span>`, prompterBtn('📺 大字提詞機', 'btn-outline') + uploadBtn);
-        if (!isDone) release = `<div style="margin-top:8px; text-align:right;"><button class="btn btn-ghost-danger" ${busyAction ? 'disabled' : ''} onclick="handleRelease('${esc(t.code)}')">放棄認領（釋放名額）</button></div>`;
+        actionBar(title + (isDone ? '本校已完成交件' : `保留至 ${esc(dl)}`), isDone ? '<span class="badge badge-success">✔ 已交件</span>' : releaseBtn(t.code, 'mini'), prompterBtn('📺 大字提詞機', 'btn-outline') + uploadBtn);
       } else if (t.canClaim) {
         actionBar(title + (t.regionQuota === 0 ? `${reg}區：不限名額` : `${reg}區剩 <b>${t.regionRemaining}/${t.regionQuota}</b> 個名額`), '<span class="badge badge-success">可認領</span>',
           `<button class="btn btn-primary" style="flex:2;" ${busyAction ? 'disabled' : ''} onclick="handleClaim('${esc(t.code)}')">${busyAction ? '處理中...' : `🙋 認領（保留 ${expDays} 天）`}</button>` + prompterBtn('📺 提詞', 'btn-outline'));
@@ -976,7 +973,6 @@
         ${pageHead('選一支腳本', '上下滑動挑一支，再按下方的「認領」。')}
         <div class="card">
           ${renderTopicPicker()}
-          ${release}
         </div>
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:10px; gap:8px;">
