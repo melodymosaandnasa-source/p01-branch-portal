@@ -16,6 +16,9 @@
       --border: #e4e2dd;
       --primary: #d9634a;
       --primary-soft: #fbe9e4;
+      --primary-line: #f2c8be;
+      --primary-deep: #7a2c1c;
+      --primary-hover: #c4553e;
       --danger: #c0392b;
       --danger-soft: #fbe4e1;
       --success: #2f8f5b;
@@ -24,6 +27,11 @@
       --warning-soft: #fffbeb;
       --radius: 14px;
     }
+    /* 木森英語：和愛美語同一份網頁，只換顏色與標誌（2026-12-30） */
+    html[data-brand="musen"] { --head:#0f7565; --bg:#f3f7f4; --surface-soft:#e4ede8; --border:#d5e2db; --primary:#0f7565; --primary-soft:#e0f3ee; --primary-line:#a9dccf; --primary-deep:#0b5b50; --primary-hover:#0b5b50; }
+    html[data-brand="musen"] body { background:#dfe9e3; }
+    html[data-brand="musen"] .topbar { background:rgba(243,247,244,0.94); }
+    html[data-brand="musen"] .branch-badge, html[data-brand="musen"] .nav-btn.active { background:var(--primary-deep); }
     html {
       -webkit-tap-highlight-color: transparent;
       overscroll-behavior-y: none;
@@ -171,7 +179,7 @@
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-outline { background: var(--surface); color: var(--text); border: 1px solid #d8d5ce; }
-    .btn-soft { background: var(--primary-soft); color: var(--primary); border: 1px solid #f2c8be; }
+    .btn-soft { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-line); }
     .btn-ghost-danger {
       background: transparent;
       color: var(--text-muted);
@@ -181,9 +189,9 @@
       padding: 6px 12px;
     }
     @media (hover: hover) and (pointer: fine) {
-      .btn-primary:hover:not(:disabled) { background: #c4553e; }
+      .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
       .btn-outline:hover:not(:disabled) { background: #f6f5f2; }
-      .btn-soft:hover:not(:disabled) { background: #f7dcd4; }
+      .btn-soft:hover:not(:disabled) { background: var(--primary-line); }
     }
     .quota-box {
       margin-top: 12px;
@@ -203,16 +211,16 @@
     }
     .quota-box.ok-tint {
       background: var(--primary-soft);
-      border-color: #f2c8be;
-      color: #8c311e;
+      border-color: var(--primary-line);
+      color: var(--primary-deep);
     }
     .helper-box {
       margin-top: 10px;
       font-size: 13.5px;
       line-height: 1.65;
       background: var(--primary-soft);
-      border: 1px solid #f2c8be;
-      color: #7a2c1c;
+      border: 1px solid var(--primary-line);
+      color: var(--primary-deep);
       border-radius: 10px;
       padding: 10px 12px;
     }
@@ -223,15 +231,41 @@
     .vc-ok { background: var(--success-soft); color: #1d5d3b; border-color: #b5dec6; }
     .vc-bad { background: var(--danger); color: #fff; }
     .vc-unknown { background: var(--warning-soft); color: #7a4f10; border-color: #ecd9a8; }
-    .vc-pick { position: relative; cursor: pointer; }
-    .vc-pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-    .vc-pick:focus-within { outline: 3px solid var(--primary); outline-offset: 2px; }
     .muted-box {
       background: var(--bg);
       border-color: var(--border);
       color: var(--text);
     }
 
+    /* 認領、上傳的主要按鈕固定在分頁列上方，不必往下找（2026-12-30 使用者：認領不好按） */
+    .action-bar { position: fixed; bottom: var(--nav-h, 66px); width: 100%; max-width: 430px; background: var(--surface); border-top: 1px solid var(--border); padding: 9px 14px 10px; z-index: 29; box-shadow: 0 -6px 18px rgba(29,29,31,0.07); }
+    .action-bar:empty { display: none; }
+    .action-bar .btn-row { margin-top: 7px; }
+    .ab-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 1.4; }
+    .page-head { background: var(--head, #b5452e); color: #fff; border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; }
+    .page-head h1 { margin: 0; font-size: 22px; font-weight: 900; line-height: 1.3; }
+    .page-head p { margin: 4px 0 0; font-size: 15px; line-height: 1.55; font-weight: 600; }
+    .step-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 19px; font-weight: 900; line-height: 1.3; }
+    .step-head i { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--primary); color: #fff; font-style: normal; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; }
+    .step-head.done i { background: var(--success); }
+    .pick { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; font: inherit; color: var(--text); background: #fff; border: 2px solid var(--border); border-radius: 12px; padding: 13px 12px; margin-top: 8px; cursor: pointer; }
+    .pick:first-of-type { margin-top: 0; }
+    .pick .dot { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #b9b6af; } .pick b { font-size: 16px; line-height: 1.4; } .pick small { display: block; font-size: 14px; color: var(--text-muted); line-height: 1.5; margin-top: 2px; }
+    .pick.on { border-color: var(--primary); background: var(--primary-soft); } .pick.on .dot { border: 7px solid var(--primary); background: #fff; } .pick:disabled { cursor: default; }
+    .say { font-size: 16px; line-height: 1.65; }
+    .frow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 15px; line-height: 1.45; } .frow:first-child { border-top: none; }
+    .frow > i { flex: none; width: 24px; text-align: center; font-style: normal; font-weight: 900; } .frow > div { flex: 1; min-width: 0; overflow-wrap: anywhere; } .frow small { display: block; font-size: 14px; }
+    .frow.ok > i { color: var(--success); } .frow.bad { color: var(--danger); font-weight: 700; } .frow.unknown > i { color: var(--warning); }
+    .pbar { height: 14px; border-radius: 99px; background: var(--surface-soft); overflow: hidden; } .pbar span { display: block; height: 100%; width: 0; background: var(--primary); transition: width 200ms linear; }
+    .big-ok { text-align: center; padding: 10px 0 4px; } .big-ok i { display: inline-flex; width: 68px; height: 68px; border-radius: 50%; background: var(--success); color: #fff; font-size: 38px; font-style: normal; align-items: center; justify-content: center; } .big-ok h2 { margin: 12px 0 4px; font-size: 22px; }
+    /* 進度頁：一種狀態一個顏色 */
+    .grp { border-radius: 16px; margin-bottom: 16px; overflow: hidden; border: 2px solid var(--g); background: #fff; }
+    .grp > header { background: var(--g); color: #fff; padding: 11px 14px; } .grp h2 { margin: 0; font-size: 19px; font-weight: 900; display: flex; justify-content: space-between; } .grp header p { margin: 2px 0 0; font-size: 15px; font-weight: 600; line-height: 1.5; }
+    .grp article { padding: 14px; border-top: 1px solid var(--border); } .grp header + article { border-top: none; } .grp article h3 { margin: 0; font-size: 17px; line-height: 1.45; } .grp article p { margin: 6px 0 0; font-size: 15px; line-height: 1.6; }
+    .g-red { --g:#b93224; } .g-todo { --g:#a85b00; } .g-wait { --g:#2b62a8; } .g-ok { --g:#23774a; }
+    .why { background: var(--danger-soft); color: #8d2318; border-radius: 10px; padding: 10px 12px; margin-top: 10px; font-size: 15px; line-height: 1.65; }
+    .dl-card { display: flex; gap: 12px; } .dl-thumb { width: 84px; aspect-ratio: 9/16; object-fit: cover; border-radius: 9px; background: var(--surface-soft); flex: none; }
+    .cap-box { margin-top: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 132px; overflow-y: auto; }
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -242,7 +276,7 @@
       -webkit-backdrop-filter: blur(8px);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 4px;
       padding: 8px 6px calc(10px + env(safe-area-inset-bottom));
       z-index: 30;
@@ -307,31 +341,31 @@
 
     .script-segment { border-left: 3px solid var(--primary); padding-left: 12px; margin-bottom: 14px; }
     .wheel-wrap { position: relative; margin-top: 8px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #faf9f7; }
-    .wheel { height: 420px; overflow-y: auto; scroll-snap-type: y mandatory; padding: 168px 0; scrollbar-width: none; overscroll-behavior: contain; }
+    .wheel { height: 222px; overflow-y: auto; scroll-snap-type: y mandatory; padding: 74px 0; scrollbar-width: none; overscroll-behavior: contain; }
     .wheel::-webkit-scrollbar { display: none; }
-    .wheel-row { height: 84px; scroll-snap-align: center; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; cursor: pointer; color: var(--text-muted); transition: color .15s, background .15s; }
+    .wheel-row { height: 74px; scroll-snap-align: center; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; cursor: pointer; color: var(--text-muted); transition: color .15s, background .15s; }
     .wheel-row.on { background: #ffffff; color: var(--text); }
-    .wheel-title { font-size: 17px; font-weight: 800; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .tid { display:inline-block; font-family:Consolas,Menlo,monospace; font-weight:800; font-size:.9em; letter-spacing:.5px; color:var(--primary); background:var(--primary-soft); border:1px solid #f2c8be; border-radius:6px; padding:1px 6px; margin-right:6px; white-space:nowrap; }
+    .wheel-title { font-size: 16px; font-weight: 800; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .tid { display:inline-block; font-family:Consolas,Menlo,monospace; font-weight:800; font-size:.9em; letter-spacing:.5px; color:var(--primary); background:var(--primary-soft); border:1px solid var(--primary-line); border-radius:6px; padding:1px 6px; margin-right:6px; white-space:nowrap; }
     .find-row { display:flex; gap:8px; margin-top:8px; }
     .find-row input { flex:1; min-width:0; height:44px; padding:0 12px; font-size:16px; border:1px solid #d8d5ce; border-radius:9px; background:var(--surface); color:var(--text); }
     .find-row button { width:64px; height:44px; border:none; border-radius:9px; background:var(--text); color:#fff; font-size:15px; font-weight:700; cursor:pointer; }
     .find-msg { margin-top:6px; font-size:14px; font-weight:700; color:#922b21; }
     .wheel-chips { margin-top: 5px; display: flex; gap: 6px; font-size: 12px; flex-wrap: wrap; }
-    .wheel-band { position: absolute; left: 6px; right: 6px; top: 168px; height: 84px; border-top: 2px solid var(--primary); border-bottom: 2px solid var(--primary); border-radius: 4px; pointer-events: none; }
-    .wheel-fade { position: absolute; left: 0; right: 0; height: 168px; pointer-events: none; }
+    .wheel-band { position: absolute; left: 6px; right: 6px; top: 74px; height: 74px; border-top: 2px solid var(--primary); border-bottom: 2px solid var(--primary); border-radius: 4px; pointer-events: none; }
+    .wheel-fade { position: absolute; left: 0; right: 0; height: 74px; pointer-events: none; }
     .wheel-fade.top { top: 0; background: linear-gradient(rgba(246,245,242,0.92), rgba(246,245,242,0.12)); }
     .wheel-fade.bottom { bottom: 0; background: linear-gradient(rgba(246,245,242,0.12), rgba(246,245,242,0.92)); }
-    .wheel-hint { margin-top: 6px; text-align: center; font-size: 12px; color: var(--text-muted); }
+    .wheel-hint { margin-top: 6px; text-align: center; font-size: 14px; color: var(--text-muted); }
     .tc-chip { padding: 1px 8px; border-radius: 999px; background: var(--surface-soft); color: var(--text-muted); border: 1px solid var(--border); }
     .tc-chip.lv { font-weight: 800; letter-spacing: 1px; }
     .tc-chip.lv1 { background: #e3f3ea; color: #2f8f5b; border-color: #b5dec6; }
     .tc-chip.lv2 { background: #fffbeb; color: #b45309; border-color: #fde68a; }
     .tc-chip.lv3 { background: #fdf2f8; color: #be185d; border-color: #fbcfe8; }
-    .tc-chip.new { background: var(--primary-soft); color: var(--primary); border-color: #f2c8be; }
+    .tc-chip.new { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-line); }
     .tc-chip.ok { background: var(--success-soft); color: var(--success); border-color: #b5dec6; }
     .tc-chip.bad { background: var(--danger-soft); color: var(--danger); border-color: #f0b8b2; }
-    .tc-chip.pri { background: var(--primary-soft); color: var(--primary); border-color: #f2c8be; }
+    .tc-chip.pri { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-line); }
     .demo-btn { margin-top: 8px; padding: 8px 14px; font-size: 14px; font-weight: 700; color: #ffffff; background: var(--text); border: none; border-radius: 999px; cursor: pointer; }
     .shot-thumb { width: 66px; flex: none; border-radius: 8px; border: 1px solid var(--border); cursor: zoom-in; background: #fff; }
     /* 拍攝須知：2026-12-29 使用者選 C 大膽海報（樣張在 _測試/2026-12-29_拍攝須知改版） */
@@ -391,9 +425,10 @@
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <div>
+      <img id="brandLogo" alt="" style="display:none; height:38px;" />
+      <div style="margin-right:auto;">
         <div class="tb-title">分校拍片作業台</div>
-        <div class="tb-sub">僅限本校查閱與交件</div>
+        <div class="tb-sub" id="tbSub">僅限本校查閱與交件</div>
       </div>
       <div class="topbar-right">
         <button id="fontBtn" class="refresh-btn" onclick="cycleFont()" aria-label="調整字級">字級：標準</button>
@@ -404,10 +439,17 @@
 
     <main id="mainContent" class="content"></main>
 
+    <div id="actionBar" class="action-bar"></div>
+    <input id="videoPick" type="file" accept="video/*" multiple aria-label="選影片檢查" tabindex="-1" style="position:fixed; left:-9999px; width:1px; height:1px; opacity:0;" />
+
     <nav id="bottomNav" class="bottom-nav" style="display:none;">
-      <button class="nav-btn active" data-tab="script" onclick="switchTab('script')">
+      <button class="nav-btn active" data-tab="guide" onclick="switchTab('guide')">
+        <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+        <span>拍攝須知</span>
+      </button>
+      <button class="nav-btn" data-tab="script" onclick="switchTab('script')">
         <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>
-        <span>腳本提詞</span>
+        <span>選腳本</span>
       </button>
       <button class="nav-btn" data-tab="upload" onclick="switchTab('upload')">
         <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>
@@ -415,11 +457,11 @@
       </button>
       <button class="nav-btn" data-tab="tasks" onclick="switchTab('tasks')">
         <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><polyline points="8 11 11 14 16 9"/></svg><span id="tasksDot" class="nav-dot" style="display:none;"></span></span>
-        <span>進度與退件</span>
+        <span>目前進度</span>
       </button>
-      <button class="nav-btn" data-tab="guide" onclick="switchTab('guide')">
-        <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
-        <span>拍攝須知</span>
+      <button class="nav-btn" data-tab="download" onclick="switchTab('download')">
+        <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+        <span>下載成品</span>
       </button>
     </nav>
   </div>
@@ -455,10 +497,27 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbygmVvj-5Ot1lmKMZXzySI3SNjlwbLm4To7jblUsxdnW2-g2P-tFWJQfUhxqK5NKj1Uzw/exec';
+    // 2026-12-30 品牌：同一份網頁，網址帶 b=musen 就是木森（通行卡已帶好）；沒帶＝愛美語。
+    // 兩邊各有自己的後端、試算表、表單、雲端資料夾，彼此看不到。木森後端部署好後把網址填進 api。
+    const BRANDS = {
+      amy: { api: 'https://script.google.com/macros/s/AKfycbygmVvj-5Ot1lmKMZXzySI3SNjlwbLm4To7jblUsxdnW2-g2P-tFWJQfUhxqK5NKj1Uzw/exec' },
+      musen: { api: '', name: '木森英語', prefix: '木森_', logo: 'brand/musen.png', theme: '#f3f7f4' }
+    };
+    const BRAND_KEY = new URLSearchParams(window.location.search).get('b') === 'musen' ? 'musen' : 'amy';
+    const BRAND = BRANDS[BRAND_KEY];
+    const API_URL = BRAND.api;
+    if (BRAND.name) {
+      document.documentElement.dataset.brand = BRAND_KEY;
+      document.title = BRAND.name + '｜分校拍片作業台';
+      document.querySelector('meta[name=theme-color]').content = BRAND.theme;
+      document.getElementById('tbSub').textContent = BRAND.name + '｜僅限本校使用';
+      const lg = document.getElementById('brandLogo'); lg.src = BRAND.logo; lg.alt = BRAND.name; lg.style.display = 'block';
+    }
+    // 後台的分校名帶「木森_」（避免和愛美語同名分校混在一起），畫面上不顯示；表單照原名帶入
+    const showBranch = n => (BRAND.prefix && String(n).startsWith(BRAND.prefix)) ? String(n).slice(BRAND.prefix.length) : String(n || '');
     const INITIAL_TOKEN = (new URLSearchParams(window.location.search).get('t') || '').trim();
     let appData = null;
-    let currentTab = 'script';
+    let currentTab = 'guide';   // 2026-12-30 使用者：打開先看拍攝須知
     let selectedTopicIdx = 0;
     let prompterTimer = null;
     let prompterSpeed = 2;
@@ -470,6 +529,10 @@
     }
 
     function init() {
+      if (!API_URL) {
+        document.getElementById('mainContent').innerHTML = '<div class="gate-box"><h3 style="margin:0 0 8px;">還沒開放</h3><p style="font-size:14px; line-height:1.6; color:var(--text-muted);">' + esc(BRAND.name) + '作業台準備中，開放後總部會通知。</p></div>';
+        return;
+      }
       if (!INITIAL_TOKEN) {
         document.getElementById('mainContent').innerHTML = `
           <div class="gate-box">
@@ -488,6 +551,7 @@
 
     function renderPinGate(errMsg) {
       document.getElementById('bottomNav').style.display = 'none';
+      document.getElementById('actionBar').innerHTML = '';
       document.getElementById('refreshBtn').style.display = 'none';
       document.getElementById('mainContent').innerHTML = `
         <div class="gate-box">
@@ -582,6 +646,9 @@
     function applyAppData(res) {
       const prevCode = (appData && appData.topics && appData.topics[selectedTopicIdx]) ? appData.topics[selectedTopicIdx].code : null;
       appData = res;
+      // 退件後已經重傳的，不再叫老師補拍，改列「總部處理中」
+      res.rechecks = (res.rejections || []).filter(x => x.uploadedAt);
+      res.rejections = (res.rejections || []).filter(x => !x.uploadedAt);
       if (prevCode && appData.topics) {
         const idx = appData.topics.findIndex(t => t.code === prevCode);
         selectedTopicIdx = idx >= 0 ? idx : 0;
@@ -589,7 +656,7 @@
         selectedTopicIdx = 0;
       }
       const regText = res.branchRegion ? `（${res.branchRegion}）` : '';
-      document.getElementById('branchBadge').textContent = res.branchName + regText;
+      document.getElementById('branchBadge').textContent = showBranch(res.branchName) + regText;
       document.getElementById('bottomNav').style.display = 'grid';
       document.getElementById('refreshBtn').style.display = 'inline-block';
       const dot = document.getElementById('tasksDot');
@@ -673,6 +740,8 @@
       render();
     }
 
+    let actionHtml = '';   // 目前這一頁固定在下方的按鈕
+    const actionBar = (line, badge, buttons) => { actionHtml = `<div class="ab-line"><span>${line}</span>${badge}</div><div class="btn-row">${buttons}</div>`; };
     function render() {
       if (!appData) return;
       const el = document.getElementById('mainContent');
@@ -684,17 +753,18 @@
             <button style="background:none;border:none;font-weight:700;cursor:pointer;color:inherit;" onclick="toastMsg=null;render();">✕</button>
           </div>`;
       }
-      if (currentTab === 'tasks') el.innerHTML = banner + renderTasks();
+      actionHtml = '';
+      if (currentTab === 'download') el.innerHTML = banner + renderDownload();
+      else if (currentTab === 'tasks') el.innerHTML = banner + renderTasks();
       else if (currentTab === 'script') el.innerHTML = banner + renderScript();
       else if (currentTab === 'guide') el.innerHTML = banner + renderGuide();
       else el.innerHTML = banner + renderUpload();
+      const bar = document.getElementById('actionBar');
+      bar.innerHTML = actionHtml;
+      const navH = document.getElementById('bottomNav').offsetHeight;
+      document.documentElement.style.setProperty('--nav-h', navH + 'px');
+      el.style.paddingBottom = (navH + bar.offsetHeight + 24) / (FONT_STEPS[fontStep][0]) + 'px';
       setupWheels();
-    }
-
-    function buildFormUrl(topicCode) {
-      const cfg = appData.formConfig;
-      const sep = cfg.baseUrl.includes('?') ? '&' : '?';
-      return `${cfg.baseUrl}${sep}usp=pp_url&${encodeURIComponent(cfg.entryBranch)}=${encodeURIComponent(appData.branchName)}&${encodeURIComponent(cfg.entryTopic)}=${encodeURIComponent(topicCode)}`;
     }
 
     // 2026-12-18 主題滾輪（使用者指定）：固定高度的框裡上下滑，自動停在正中間＝選中；上下半透明灰、中間清楚。
@@ -723,11 +793,11 @@
           <div class="wheel-title">${tid(it.code)}${esc(it.title || it.code)}</div>
           <div class="wheel-chips">${topicChips(it)}</div>
         </div>`).join('');
-      return `${finder(idxs)}<div class="wheel-wrap">
+      return `<div class="wheel-wrap" style="margin-top:0;">
           <div class="wheel" data-wheel="1">${rows}</div>
           <div class="wheel-band"></div><div class="wheel-fade top"></div><div class="wheel-fade bottom"></div>
         </div>
-        <div class="wheel-hint">上下滑動選主題 · 第 ${pos + 1}／${idxs.length} 個</div>`;
+        <div class="wheel-hint">上下滑動選腳本 · 第 ${pos + 1}／${idxs.length} 支</div>${finder(idxs)}`;
     }
     function wheelGo(w, i, smooth) {
       const r = w.querySelector(`.wheel-row[data-i="${i}"]`);
@@ -762,7 +832,7 @@
       const b = document.getElementById('fontBtn');
       if (b) b.textContent = '字級：' + name;
     }
-    function cycleFont() { fontStep = (fontStep + 1) % FONT_STEPS.length; localStorage.setItem('p01FontStep', fontStep); applyFont(); }
+    function cycleFont() { fontStep = (fontStep + 1) % FONT_STEPS.length; localStorage.setItem('p01FontStep', fontStep); applyFont(); render(); }
     applyFont();
 
     // 2026-12-29 總部指定的腳本沒有認領紀錄，改看本校送審清單（用文案標題對應腳本）判斷有沒有交過；初檢退件的不算交件
@@ -786,119 +856,77 @@
       return `${item.isNew ? '🆕 ' : ''}${idIndex[item.code] || '[' + item.code + ']'} ${item.title}${tag}`;
     }
 
+    // 2026-12-30 重做：照「你現在要做什麼」分組，每組一個顏色、一句說明；沒有的組不顯示
     function renderTasks() {
-      let html = '';
+      const titleOf = code => (appData.topics.find(x => x.code === code) || {}).title || code;
+      const group = (cls, title, desc, items) => items.length ? `<section class="grp ${cls}"><header><h2><span>${title}</span><span>${items.length} 支</span></h2><p>${desc}</p></header>${items.join('')}</section>` : '';
+      const item = (code, title, body, btn) => `<article><h3>${code ? tid(code) : ''}${esc(title)}</h3>${body}${btn ? `<div class="btn-row">${btn}</div>` : ''}</article>`;
+      const rejected = new Set((appData.rejections || []).map(x => x.topicCode));
 
-      const newTopics = (appData.topics || []).filter(t => t.isNew && !t.myClaim && t.canClaim);
-      if (newTopics.length > 0) {
-        html += `<div class="section-title">🆕 最新上架腳本（${newTopics.length} 支）</div>`;
-        newTopics.forEach(t => {
-          const reg = esc(appData.branchRegion || '本區');
-          const quotaTxt = t.regionQuota === 0 ? '不限名額' : `${reg}區剩 ${t.regionRemaining}/${t.regionQuota} 名額`;
-          html += `
-            <div class="card card-new">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <b>${tid(t.code, true)}${esc(t.title)}</b>
-                <span class="badge badge-new">NEW</span>
-              </div>
-              <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
-                上架：${esc(t.publishedAt)} · ${quotaTxt}
-              </div>
-              <div class="btn-row">
-                <button class="btn btn-primary" onclick="openTopicTab('${esc(t.code)}','script')">立即查看並認領</button>
-              </div>
-            </div>
-          `;
-        });
-      }
+      const redo = (appData.rejections || []).map(x => {
+        const why = [['出鏡', x.face], ['晃動', x.shake], ['光線', x.light], ['收音', x.audio]].filter(k => !k[1].includes('通過')).map(k => k[0] + '：' + k[1]);
+        return item(x.topicCode, titleOf(x.topicCode), `${why.length ? `<div class="why"><b>要改的地方</b><br>${why.map(w => '・' + esc(w)).join('<br>')}</div>` : ''}${x.missingLines.length ? `<div class="why"><b>這幾句沒錄到，補錄就好</b><br>${x.missingLines.map(l => '・' + esc(l)).join('<br>')}</div>` : ''}`,
+          `<button class="btn btn-primary" onclick="openTopicTab('${esc(x.topicCode)}','upload')">補拍好了，去上傳</button>`);
+      });
+      const mine = (appData.myClaims || []).filter(c => c.status === '認領中' && !rejected.has(c.topicCode));
+      const todo = mine.filter(c => !c.uploadedAt && !(appData.rechecks || []).some(x => x.topicCode === c.topicCode)).map(c => item(c.topicCode, c.topicTitle, `<p>請在 <b>${esc((c.expiresAt || '').slice(0, 10))}</b> 前上傳，過期會讓給其他分校。</p>`,
+        `<button class="btn btn-outline" onclick="openTopicTab('${esc(c.topicCode)}','script')">看腳本</button><button class="btn btn-primary" onclick="openTopicTab('${esc(c.topicCode)}','upload')">去上傳</button>`));
+      const subs = appData.submissions || [];
+      const again = new Set((appData.rechecks || []).map(x => x.topicCode));
+      const shown = new Set(subs.map(x => x.topicCode));
+      const cutting = (appData.myClaims || []).filter(c => c.status === '已交件' && !rejected.has(c.topicCode) && !again.has(c.topicCode) && subs.every(x => x.topicCode) && !shown.has(c.topicCode));
+      const wait = (appData.rechecks || []).map(x => item(x.topicCode, titleOf(x.topicCode), `<p>補拍的影片收到了，總部正在檢查。</p>`))
+        .concat(cutting.map(c => item(c.topicCode, c.topicTitle, `<p>影片通過檢查，總部正在剪接。</p>`)))
+        .concat(mine.filter(c => c.uploadedAt && !again.has(c.topicCode)).map(c => item(c.topicCode, c.topicTitle, `<p>影片收到了，總部正在檢查。</p>`)))
+        .concat(subs.filter(x => !isApproved(x)).map(x => item('', x.title, `<p>${x.status.includes('待') ? '影片剪好了，等總部審核。' : '總部正在修改。'}</p>${x.feedback ? `<p>總部意見：${esc(x.feedback)}</p>` : ''}`)));
+      const ok = subs.filter(isApproved).map(x => item('', x.title, '', `<button class="btn btn-primary" onclick="switchTab('download')">去下載</button>`));
 
-      const pendingClaims = (appData.myClaims || []).filter(c => c.status === '認領中');
-      if (pendingClaims.length > 0) {
-        html += `<div class="section-title">📌 本校已認領待拍攝（${pendingClaims.length} 支）</div>`;
-        pendingClaims.forEach(c => {
-          const dl = c.expiresAt ? c.expiresAt.slice(0, 10) : '';
-          html += `
-            <div class="card card-claim">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <b>${tid(c.topicCode, true)}${esc(c.topicTitle)}</b>
-                <span class="badge badge-primary">認領中</span>
-              </div>
-              <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
-                保留期限至 ${esc(dl)}（逾期未傳將自動釋放名額）
-              </div>
-              <div class="btn-row">
-                <button class="btn btn-outline" onclick="openTopicTab('${esc(c.topicCode)}','script')">看腳本提詞</button>
-                <button class="btn btn-primary" onclick="openTopicTab('${esc(c.topicCode)}','upload')">去上傳影片</button>
-              </div>
-              <div style="margin-top:8px; text-align:right;">
-                <button class="btn btn-ghost-danger" ${busyAction ? 'disabled' : ''} onclick="handleRelease('${esc(c.topicCode)}')">放棄認領（釋放名額）</button>
-              </div>
-            </div>
-          `;
-        });
-      }
-
-      if (appData.rejections.length > 0) {
-        html += `<div class="section-title">⚠️ 初檢退件（請補拍重傳）</div>`;
-        appData.rejections.forEach(r => {
-          const issues = [];
-          if (!r.face.includes('通過')) issues.push('出鏡：' + r.face);
-          if (!r.shake.includes('通過')) issues.push('晃動：' + r.shake);
-          if (!r.light.includes('通過')) issues.push('光線：' + r.light);
-          if (!r.audio.includes('通過')) issues.push('收音：' + r.audio);
-
-          html += `
-            <div class="card card-alert">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
-                <b>${tid(r.topicCode, true)}${esc((appData.topics.find(x => x.code === r.topicCode) || {}).title || r.topicCode)}</b>
-                <span class="badge badge-danger">需補拍</span>
-              </div>
-              <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">更新：${esc(r.updatedAt)}</div>
-              ${issues.length ? `<div style="margin-top:8px; font-size:13px; color:#991b1b;">• ${issues.map(esc).join('<br>• ')}</div>` : ''}
-              ${r.missingLines.length ? `
-                <div style="margin-top:8px; background:var(--danger-soft); padding:8px 10px; border-radius:8px; font-size:12px; color:#991b1b;">
-                  <b>漏念台詞（補錄這幾句即可）：</b><br/>
-                  ${r.missingLines.map(l => '• ' + esc(l)).join('<br/>')}
-                </div>` : ''}
-              <div class="btn-row">
-                <a class="btn btn-danger" href="${buildFormUrl(r.topicCode)}" target="_blank" rel="noopener">開啟表單補傳影片</a>
-              </div>
-            </div>
-          `;
-        });
-      }
-
-      html += `<div class="section-title">🎬 本校已送審與發布成片</div>`;
-      if (appData.submissions.length === 0) {
-        html += `<div class="card" style="color:var(--text-muted); font-size:13px;">尚無已送審紀錄。請切換到「腳本提詞」挑選並認領主題！</div>`;
-      } else {
-        appData.submissions.forEach(s => {
-          const isOk = s.status.includes('核准') || s.status.includes('通過') || s.status.includes('發布');
-          const cls = s.status.includes('待') ? 'badge-warning' : isOk ? 'badge-success' : 'badge-danger';
-          html += `
-            <div class="card${isOk ? ' card-done' : ''}">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
-                <b style="font-size:14px;">${esc(s.title)}</b>
-                <span class="badge ${cls}">${esc(s.status)}</span>
-              </div>
-              <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">
-                ${esc(s.cuts)} · ${esc(s.duration)} · 更新於 ${esc(s.updatedAt)}
-              </div>
-              ${s.feedback ? `<div style="margin-top:8px; font-size:12px; color:var(--danger);">總部意見：${esc(s.feedback)}</div>` : ''}
-              ${isOk && s.driveUrl ? `
-                <div class="btn-row">
-                  <a class="btn btn-soft" href="${esc(s.driveUrl)}" target="_blank" rel="noopener">下載核准成片 ↗</a>
-                </div>` : ''}
-            </div>
-          `;
-        });
-      }
-      return html;
+      const html = group('g-red', '要補拍', '這幾支沒過檢查，請照說明補拍再上傳。', redo)
+        + group('g-todo', '等你拍', '已經認領，還沒上傳影片。', todo)
+        + group('g-wait', '總部處理中', '你不用做任何事，有結果會顯示在這一頁。', wait)
+        + group('g-ok', '完成，可以下載', '總部核准了，可以拿去發文。', ok);
+      const need = redo.length + todo.length;
+      return pageHead('目前進度', html ? (need ? `有 ${need} 支等你處理。` : '目前沒有要你處理的事。') : '還沒有任何影片')
+        + (html || `<div class="card"><div class="say">先選一支腳本認領，之後的進度都會出現在這裡。</div><button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="switchTab('script')">去選腳本</button></div>`);
     }
+
+    const isApproved = s => ['核准', '通過', '發布'].some(x => s.status.includes(x));
+    // 2026-12-30 下載區：核准的成片、封面、貼文文案放一起
+    function renderDownload() {
+      const list = (appData.submissions || []).filter(s => isApproved(s) && s.driveUrl);
+      const waiting = (appData.submissions || []).filter(s => s.status.includes('待')).length;
+      if (!list.length) return `${pageHead('下載成品', '還沒有可以下載的影片')}<div class="card"><div class="say">${waiting ? `有 ${waiting} 支正在等總部審核，核准後會出現在這裡。` : '影片上傳、剪好、總部核准後，會出現在這裡。'}</div><button class="btn btn-outline" style="margin-top:12px; width:100%;" onclick="switchTab('tasks')">看目前進度</button></div>`;
+      const tip = /iPhone|iPad/.test(navigator.userAgent || '') ? '<div class="helper-box muted-box" style="margin:0 0 12px;">iPhone 下載後在「檔案」App 的「下載項目」；打開影片按分享 → 儲存影片，就會進相簿。</div>' : '';
+      return pageHead('下載成品', `有 ${list.length} 支可以下載。影片和貼文文案都在這裡。`) + tip + list.map((s, i) => {
+        const id = (s.driveUrl.match(/\/d\/([\w-]+)/) || s.driveUrl.match(/[?&]id=([\w-]+)/) || [])[1];
+        const thumb = s.coverUrl || (id ? `https://drive.google.com/thumbnail?id=${id}&sz=w400` : '');
+        const file = id ? `https://drive.google.com/uc?export=download&id=${id}` : s.driveUrl;
+        return `<div class="card card-done">
+          <div class="dl-card">
+            ${thumb ? `<img class="dl-thumb" src="${esc(thumb)}" alt="封面" onerror="this.style.display='none'" />` : ''}
+            <div style="flex:1; min-width:0;"><b style="font-size:15px; line-height:1.4;">${esc(s.title)}</b>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">${esc(s.duration)} · ${esc(s.updatedAt)}</div>
+              <div class="btn-row" style="flex-direction:column;">
+                <a class="btn btn-primary" href="${esc(file)}" target="_blank" rel="noopener">⬇ 下載影片</a>
+                <a class="btn btn-outline" href="${esc(s.driveUrl)}" target="_blank" rel="noopener">線上看</a>
+              </div></div>
+          </div>
+          ${s.caption ? `<div class="cap-box" id="cap${i}">${esc(s.caption)}</div><div class="btn-row"><button class="btn btn-soft" onclick="copyText(document.getElementById('cap${i}').textContent, this)">📋 複製貼文文案</button>${s.coverUrl ? `<a class="btn btn-outline" href="${esc(s.coverUrl)}" target="_blank" rel="noopener">🖼 封面圖</a>` : ''}</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+    function copyText(text, btn) {
+      const old = btn.textContent, done = ok => { btn.textContent = ok ? '✔ 已複製' : '複製失敗，請長按文字複製'; setTimeout(() => { btn.textContent = old; }, 2000); };
+      const byHand = () => { const a = document.createElement('textarea'); a.value = text; a.style.cssText = 'position:fixed;opacity:0;'; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); done(ok); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => done(true), byHand); else byHand();
+    }
+
+    const pageHead = (t, d) => `<div class="page-head"><h1>${t}</h1>${d ? `<p>${d}</p>` : ''}</div>`;
+    const stepHead = (n, t, done) => `<div class="step-head${done ? ' done' : ''}"><i>${done ? '✓' : n}</i><span>${t}</span></div>`;
 
     function renderScript() {
       if (appData.topics.length === 0) {
-        return `<div class="card">目前「腳本庫」尚無開放主題，請聯絡總部新增。</div>`;
+        return `<div class="card">目前還沒有開放的腳本，請聯絡總部。</div>`;
       }
       const t = appData.topics[selectedTopicIdx] || appData.topics[0];
       const opts = appData.topics.map((item, i) =>
@@ -907,46 +935,23 @@
       const reg = esc(appData.branchRegion || '本區');
       const expDays = appData.expireDays || 7;
 
-      let statusBox = '';
-      let actions = '';
+      const title = `<b>${tid(t.code)}</b>`;
+      const prompterBtn = (txt, cls) => `<button class="btn ${cls}" onclick="openPrompter()">${txt}</button>`;
+      const uploadBtn = `<button class="btn btn-primary" onclick="switchTab('upload')">去上傳影片</button>`;
+      let release = '';
       if (t.assigned) {
         const sent = isSubmitted(t);
-        statusBox = `<div class="quota-box"><span>${sent ? '總部指定，本校已完成交件' : '總部指定本校拍攝（免佔區名額）'}</span><span class="badge ${sent ? 'badge-success' : 'badge-primary'}">${sent ? '✔ 已交件' : '總部指定'}</span></div>`;
-        actions = `
-          <div class="btn-row">
-            <button class="btn btn-primary" onclick="openPrompter()">📺 開啟大字提詞機</button>
-            <button class="btn btn-outline" onclick="switchTab('upload')">去上傳影片</button>
-          </div>`;
+        actionBar(title + (sent ? '總部指定，已完成交件' : '總部指定本校拍攝'), `<span class="badge ${sent ? 'badge-success' : 'badge-primary'}">${sent ? '✔ 已交件' : '總部指定'}</span>`, prompterBtn('📺 大字提詞機', 'btn-outline') + uploadBtn);
       } else if (t.myClaim) {
         const isDone = t.myClaim.status === '已交件';
         const dl = t.myClaim.expiresAt ? t.myClaim.expiresAt.slice(0, 10) : '';
-        statusBox = `<div class="quota-box">
-          <span>${isDone ? '本校已完成交件' : `本校已認領（保留至 ${esc(dl)}）`}</span>
-          <span class="badge ${isDone ? 'badge-success' : 'badge-primary'}">${isDone ? '✔ 已交件' : '✔ 已認領'}</span>
-        </div>`;
-        actions = `
-          <div class="btn-row">
-            <button class="btn btn-primary" onclick="openPrompter()">📺 開啟大字提詞機</button>
-            <button class="btn btn-outline" onclick="switchTab('upload')">去上傳影片</button>
-          </div>
-          ${!isDone ? `<div style="margin-top:8px; text-align:right;"><button class="btn btn-ghost-danger" ${busyAction ? 'disabled' : ''} onclick="handleRelease('${esc(t.code)}')">放棄認領（釋放名額）</button></div>` : ''}`;
+        actionBar(title + (isDone ? '本校已完成交件' : `保留至 ${esc(dl)}`), `<span class="badge ${isDone ? 'badge-success' : 'badge-primary'}">${isDone ? '✔ 已交件' : '✔ 已認領'}</span>`, prompterBtn('📺 大字提詞機', 'btn-outline') + uploadBtn);
+        if (!isDone) release = `<div style="margin-top:8px; text-align:right;"><button class="btn btn-ghost-danger" ${busyAction ? 'disabled' : ''} onclick="handleRelease('${esc(t.code)}')">放棄認領（釋放名額）</button></div>`;
       } else if (t.canClaim) {
-        const quotaDesc = t.regionQuota === 0
-          ? `${reg}區：不限名額`
-          : `${reg}區剩餘名額：<b>${t.regionRemaining} / ${t.regionQuota}</b> 家`;
-        statusBox = `<div class="quota-box"><span>${quotaDesc}</span><span class="badge badge-success">可認領</span></div>`;
-        actions = `
-          <div class="btn-row">
-            <button class="btn btn-primary" ${busyAction ? 'disabled' : ''} onclick="handleClaim('${esc(t.code)}')">${busyAction ? '處理中...' : `🙋 認領本主題（保留 ${expDays} 天）`}</button>
-            <button class="btn btn-outline" onclick="openPrompter()">📺 預覽提詞</button>
-          </div>`;
+        actionBar(title + (t.regionQuota === 0 ? `${reg}區：不限名額` : `${reg}區剩 <b>${t.regionRemaining}/${t.regionQuota}</b> 個名額`), '<span class="badge badge-success">可認領</span>',
+          `<button class="btn btn-primary" style="flex:2;" ${busyAction ? 'disabled' : ''} onclick="handleClaim('${esc(t.code)}')">${busyAction ? '處理中...' : `🙋 認領（保留 ${expDays} 天）`}</button>` + prompterBtn('📺 提詞', 'btn-outline'));
       } else {
-        statusBox = `<div class="quota-box"><span>${reg}區已有 ${t.regionClaimed}/${t.regionQuota} 家認領拍攝</span><span class="badge badge-danger">⛔ 本區額滿</span></div>`;
-        actions = `
-          <div class="btn-row">
-            <button class="btn btn-outline" disabled>⛔ 本區名額已滿</button>
-            <button class="btn btn-outline" onclick="openPrompter()">📺 僅預覽腳本</button>
-          </div>`;
+        actionBar(title + `${reg}區已有 ${t.regionClaimed}/${t.regionQuota} 家認領`, '<span class="badge badge-danger">⛔ 本區額滿</span>', '<button class="btn btn-outline" disabled>名額已滿</button>' + prompterBtn('📺 僅預覽腳本', 'btn-outline'));
       }
 
       const shotKeys = (shotIndex && shotIndex[t.code]) || [];
@@ -968,16 +973,15 @@
       }).join('');
 
       return `
+        ${pageHead('選一支腳本', '上下滑動挑一支，再按下方的「認領」。')}
         <div class="card">
-          <label style="font-size:12px; font-weight:700; color:var(--text-muted);">選擇總部主題</label>
           ${renderTopicPicker()}
-          ${statusBox}
-          ${actions}
+          ${release}
         </div>
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:10px; gap:8px;">
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <b>口播腳本</b>${tid(t.code)}
+              <b style="font-size:19px; font-weight:900;">腳本內容</b>${tid(t.code)}
               ${t.isNew ? '<span class="badge badge-new">NEW</span>' : ''}
             </div>
             <span class="badge badge-neutral">${t.publishedAt ? `上架 ${esc(t.publishedAt)} · ` : ''}預估 ${esc(t.estSeconds)} 秒</span>
@@ -1065,7 +1069,7 @@
           <ul>${s.items.map(i => `<li><div class="gk">${i.k.replace(/，/g, '，|').split('|').map(x => `<span>${x}</span>`).join('')}</div>${i.d ? `<div class="gt">${i.d}</div>` : ''}${i.no ? `<div class="gn">✕ ${i.no}</div>` : ''}</li>`).join('')}</ul>
           ${s.figs ? `<div class="gf"><div class="ok">${guidePhone('ok')}<b>✅ 這樣拍</b>頭上留空白，標題放得下</div><div class="bad">${guidePhone('close')}<b>❌ 太近</b>頭頂貼近上緣，標題會壓到臉</div></div>` : ''}
           ${s.safe ? `<div class="gsafe">${guideSafe()}</div>` : ''}
-        </section>`).join('') + '</div>';
+        </section>`).join('') + `</div><button class="btn btn-primary" style="width:100%;" onclick="switchTab('script')">看完了，去選腳本 →</button>`;
     }
 
     // 2026-12-18 構圖示意圖：scripts/shot_diagrams.py 產生 shots/*.png 和 shots/topics.json（{主題代碼: [每句的圖名]}）
@@ -1104,7 +1108,7 @@
       const hit = (t) => m ? Number((idIndex[t.code] || '').slice(2)) === Number(m[1]) : (t.title + ' ' + t.code).toLowerCase().includes(q);
       const i = idxs.find(k => hit(appData.topics[k]));
       if (i !== undefined) selectedTopicIdx = i;
-      else if (appData.topics.some(hit)) findMsg = '這支還沒認領，請先到「腳本提詞」認領，才能上傳。';
+      else if (appData.topics.some(hit)) findMsg = '這支還沒認領，請先到「選腳本」認領，才能上傳。';
       else findMsg = '找不到「' + findText + '」，請確認編號，或看看是不是還沒開放給貴分校。';
       render();
     }
@@ -1137,26 +1141,9 @@
       o.style.display = 'flex';
     }
 
-    // 2026-12-21 使用者決定：網頁不放相機按鈕，所有手機都請用手機自己的「相機」App 拍
-    // （iPhone 網頁開相機只有 480×360；Android 各牌子行為不一，免得分校一直問「我的手機能不能用」）。
-    // 只在手機顯示，電腦不顯示。上傳照舊走 Google 表單。
-    function isPhone() {
-      const ua = navigator.userAgent || '';
-      return /iPhone|iPad|iPod|Android/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-    }
-    function renderCameraHelp() {
-      if (!isPhone()) return '';
-      return `<div class="helper-box">
-          📹 <b>還沒拍？</b>請直接打開手機的<b>「相機」App</b> 錄影（畫質最好），拍好再回來按下方「選影片檢查」，從相簿選影片。
-        </div>`;
-    }
-
     // 2026-12-29 上傳前先檢查影片（使用者決定：不是 4K、橫拍就擋下；手機讀不到的放行，由總部初檢）。
-    // 只在手機裡讀影片的寬高，不上傳。真正的上傳在 Google 表單，要再選一次影片，所以總部初檢照樣要做。
+    // 只在手機裡讀影片的寬高，不上傳。總部初檢照樣要做。
     const MIN_LONG = 3840, MIN_SHORT = 2160, CHECK_TIMEOUT = 15000;
-    let videoChecks = {};   // 主題代碼 → { busy, items:[{name, kind, text}] }
-    let checkSeq = 0;
-
     function readVideoSize(file) {
       return new Promise(resolve => {
         const v = document.createElement('video');
@@ -1192,133 +1179,187 @@
       return bad.length ? { kind: 'bad', text: bad.join('；') + '。' } : { kind: 'ok', text: '直拍、4K，可以上傳。' };
     }
 
-    async function checkVideos(input, topicCode) {
-      const files = Array.from(input.files || []);
-      if (!files.length) return;
-      const seq = ++checkSeq;
-      videoChecks[topicCode] = { busy: true, seq: seq, items: [] };
+    // 2026-12-30 使用者：同一支影片要選兩次、第二次還跳到 Google 表單，太混亂 → 改成只選一次，檢查和上傳都在這一頁。
+    // 影片由手機直接傳進總部雲端硬碟（後端只發上傳通行證），不用登入 Google。中斷會從斷掉的地方接著傳。
+    let up = {};         // 腳本代碼 → { phase: checking｜ready｜bad｜sending｜error｜done, files:[{file,name,kind,text,sent,done}], type }
+    let sending = false;
+    let pickCode = '';
+    const TYPE_FIRST = '第一次上傳', TYPE_ADD = '補傳漏掉的段落（和之前傳的一起用）', TYPE_REDO = '整支重拍（之前傳的全部作廢，只用這次的）';
+    const mb = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.max(1, Math.round(n / 1e6)) + ' MB';
+    function pickVideos(code) { const p = document.getElementById('videoPick'); pickCode = code; p.value = ''; p.click(); }
+    document.getElementById('videoPick').addEventListener('change', e => checkVideos(Array.from(e.target.files || []), pickCode));
+
+    async function checkVideos(list, code) {
+      if (!list.length || sending) return;
+      const st = up[code] = { phase: 'checking', files: [], type: (up[code] || {}).type };
       render();
-      const items = [];
-      for (const f of files) {
-        const s = await readVideoSize(f);
-        items.push(Object.assign({ name: f.name || '影片' }, judgeVideo(s.w, s.h)));
+      const files = [];
+      for (const f of list) {
+        const z = await readVideoSize(f);
+        files.push(Object.assign({ file: f, name: f.name || '影片', sent: 0, done: false }, judgeVideo(z.w, z.h)));
       }
-      if (!videoChecks[topicCode] || videoChecks[topicCode].seq !== seq) return;   // 檢查途中又重選，舊結果不要
-      videoChecks[topicCode] = { busy: false, seq: seq, items: items };
-      if (currentTab !== 'upload') return;
-      render();
-      const first = document.querySelector('.vc-list');
-      if (first) first.scrollIntoView({ block: 'center' });
+      if (up[code] !== st) return;   // 檢查途中又重選，舊結果不要
+      st.files = files;
+      st.phase = files.some(f => f.kind === 'bad') ? 'bad' : 'ready';
+      if (currentTab === 'upload') { render(); const n = document.getElementById('step2'); if (n) n.scrollIntoView({ block: 'center' }); }
     }
 
-    function renderVideoCheck(code, btnText, btnClass) {
-      const c = videoChecks[code];
-      const picker = (text, cls) => `<label class="btn ${cls} vc-pick">${text}<input type="file" accept="video/*" multiple aria-label="選影片檢查" onchange="checkVideos(this,'${esc(code)}')"></label>`;
-      if (!c) {
-        return `<div class="helper-box"><b>步驟 2：先檢查影片</b><br>選這次要上傳的影片，確認是直拍、4K。這一步不會上傳。</div>
-          <div class="btn-row">${picker('🔍 選影片檢查', 'btn-primary')}</div>`;
+    const CHUNK = 16 * 1024 * 1024;   // Google 規定要是 256KB 的倍數
+    const api = payload => new Promise((ok, no) => callApi(Object.assign({ token: INITIAL_TOKEN, pin: sessionStorage.getItem('pin_' + INITIAL_TOKEN) }, payload), x => x && x.ok ? ok(x) : no(Object.assign(new Error((x && x.error) || '總部系統沒有回應'), { missing: x && x.missing })), () => no(Object.assign(new Error('網路斷了'), { net: true }))));
+    // 2026-12-31 手機鎖屏或切到別的 App，瀏覽器會把網頁暫停，網頁擋不了。能做的是：傳的時候不讓螢幕自動變暗，回來就自動接著傳
+    let curXhr = null, lastMove = 0, awake = null;
+    async function keepAwake() {
+      try { awake = await navigator.wakeLock.request('screen'); } catch (e) { awake = null; }
+      if (!sending) letSleep();
+    }
+    function letSleep() { if (awake) awake.release().catch(() => {}); awake = null; }
+    function resumeUpload() {
+      if (document.hidden) return;
+      if (sending) {
+        keepAwake();   // 切走時系統會取消「螢幕保持亮著」，回來要重新要一次
+        const m = lastMove;
+        setTimeout(() => { if (sending && curXhr && lastMove === m) curXhr.abort(); }, 4000);   // 4 秒沒動靜＝連線已經斷了，馬上重接
+        return;
       }
-      if (c.busy) return `<div class="helper-box" role="status"><b>檢查中…</b><br>影片大的話要等一下，請不要關掉頁面。</div>`;
-      const icon = { ok: '✔', bad: '✕', unknown: '？' };
-      const list = `<div class="vc-list" role="status">${c.items.map(i => `<div class="vc-item vc-${i.kind}"><b>${icon[i.kind]} ${esc(i.name)}</b><br>${esc(i.text)}</div>`).join('')}</div>`;
-      if (c.items.some(i => i.kind === 'bad')) {
-        const lowRes = c.items.some(i => i.text.includes('不是 4K'));
-        return `${list}
-          ${lowRes ? `<div class="helper-box muted-box"><b>怎麼改成 4K</b><br>iPhone：設定 → 相機 → 錄影 → 4K<br>Android：相機的錄影設定選 UHD／4K</div>` : ''}
-          <div class="btn-row">${picker('🔍 重拍後再選一次', 'btn-primary')}</div>
-          <div style="margin-top:8px; font-size:13px; color:var(--text-muted); line-height:1.6;">有一支沒過就不能上傳。選錯影片的話，重新選就好。</div>`;
+      const code = Object.keys(up).find(k => up[k].phase === 'error' && up[k].net);
+      if (code) startUpload(code);
+    }
+    document.addEventListener('visibilitychange', resumeUpload);
+    window.addEventListener('online', resumeUpload);
+
+    function putPart(url, body, range, onProg) {
+      return new Promise(done => {
+        const x = curXhr = new XMLHttpRequest();
+        x.open('PUT', url);
+        x.setRequestHeader('Content-Range', range);
+        x.upload.onprogress = e => { alive(); if (onProg) onProg(e.loaded); };
+        // 60 秒完全沒動靜就當作斷線，走續傳
+        let idle = 0; const alive = () => { lastMove = Date.now(); clearTimeout(idle); idle = setTimeout(() => x.abort(), 60000); };
+        x.onabort = () => done({ status: 0 });
+        x.onloadend = () => clearTimeout(idle);
+        x.onload = () => { clearTimeout(idle); const g = (x.getResponseHeader('Range') || '').match(/-(\d+)$/); done({ status: x.status, next: g ? Number(g[1]) + 1 : 0 }); };
+        x.onerror = x.ontimeout = () => done({ status: 0 });
+        alive();
+        x.send(body);
+      });
+    }
+    const arrived = (code, item) => api({ action: 'uploadCheck', topicCode: code, id: item.id, size: item.file.size }).then(r => r.done === true, () => false);
+    async function sendFile(code, item, onProg) {
+      const size = item.file.size;
+      let at = 0, fails = 0, ask = Boolean(item.started);
+      item.started = true;
+      for (;;) {
+        if (ask) {   // 之前傳過一部分：先問 Google 收到哪裡，從那裡接著傳
+          ask = false;
+          const q = await putPart(item.url, null, `bytes */${size}`);
+          if (q.status === 200 || q.status === 201) return;
+          if (q.status === 308) { at = q.next; onProg(at); }
+          else if (q.status >= 400 && q.status < 500) {
+            if (await arrived(code, item)) return;
+            item.url = null; item.started = false; onProg(0);
+            throw new Error('上傳中斷太久，這支要重新傳');
+          } else if (await arrived(code, item)) return;   // 收不到回應：可能斷線，也可能早就傳完了
+        }
+        const end = Math.min(at + CHUNK, size);
+        const a = await putPart(item.url, item.file.slice(at, end), `bytes ${at}-${end - 1}/${size}`, n => onProg(Math.min(size, at + n)));
+        if (a.status === 200 || a.status === 201) return;
+        if (a.status === 308 && a.next > at) { at = a.next; fails = 0; continue; }
+        if (++fails > 5) throw Object.assign(new Error('網路不穩，傳到一半停住了'), { net: true });
+        await new Promise(k => setTimeout(k, 1500 * fails));
+        ask = true;
       }
-      return `${list}
-        <div class="helper-box muted-box"><b>步驟 3：上傳</b><br>到表單裡要再選一次，請選<b>剛剛檢查過的${c.items.length > 1 ? '那 ' + c.items.length + ' 支' : '那一支'}影片</b>。</div>
-        <div class="btn-row">
-          <a class="${btnClass}" href="${buildFormUrl(code)}" target="_blank" rel="noopener">${btnText}</a>
-          ${picker('換影片', 'btn-outline')}
-        </div>`;
+    }
+    function showProgress(st) {
+      const all = st.files.reduce((n, f) => n + f.file.size, 0), sent = st.files.reduce((n, f) => n + f.sent, 0), pct = Math.min(99, Math.floor(sent / all * 100));
+      const bar = document.getElementById('upBar'), txt = document.getElementById('upTxt');
+      if (bar) bar.style.width = pct + '%';
+      if (txt) txt.textContent = `${pct}%（${mb(sent)}／${mb(all)}）`;
+    }
+    async function startUpload(code) {
+      const st = up[code];
+      if (!st || sending) return;
+      sending = true; st.phase = 'sending'; st.error = '';
+      render(); showProgress(st);
+      keepAwake();
+      try {
+        const type = st.type || TYPE_FIRST;
+        const fresh = st.files.filter(f => !f.done && !f.url);
+        if (fresh.length) {
+          const g = await api({ action: 'uploadStart', topicCode: code, files: fresh.map(f => ({ name: f.name, size: f.file.size, mime: f.file.type || '' })) });
+          fresh.forEach((f, i) => { f.url = g.files[i].url; f.id = g.files[i].id; f.started = false; });
+        }
+        for (const f of st.files) {
+          if (f.done) continue;
+          await sendFile(code, f, n => { f.sent = n; showProgress(st); });
+          f.sent = f.file.size; f.done = true;
+        }
+        const res = await api({ action: 'uploadFinish', topicCode: code, uploadType: type, files: st.files.map(f => ({ id: f.id, size: f.file.size })) });
+        st.phase = 'done'; st.count = st.files.length; st.files = [];
+        sending = false;
+        applyAppData(res);
+      } catch (e) {
+        st.phase = 'error'; st.error = e && e.message ? e.message : String(e); st.net = Boolean(e && e.net);
+        // 總部核對後說沒收完整的，下次重新傳
+        ((e && e.missing) || []).forEach(id => st.files.forEach(f => { if (f.id === id) Object.assign(f, { done: false, url: null, started: false, sent: 0 }); }));
+      }
+      sending = false;
+      letSleep();
+      render();
+    }
+    window.addEventListener('beforeunload', e => { if (sending) { e.preventDefault(); e.returnValue = ''; } });
+
+    // 備用：這間分校沒開放直接上傳，或一直傳不完時，走原本的 Google 表單
+    function formUrl(code) {
+      const f = appData.formConfig || {};
+      return f.baseUrl ? `${f.baseUrl}?usp=pp_url&${f.entryBranch}=${encodeURIComponent(appData.branchName)}&${f.entryTopic}=${encodeURIComponent(code)}` : '';
     }
 
     function renderUpload() {
-      // 2026-12-18 使用者：上傳影片只列本校已認領或總部指定的主題（canUpload）
-      const upIdx = appData.topics.map((t, i) => t.canUpload ? i : -1).filter(i => i >= 0);
-      if (upIdx.length === 0) {
-        return `<div class="card"><div class="section-title">還沒有可以上傳的主題</div>
-          <div style="font-size:15px; line-height:1.7;">先到「腳本提詞」選主題並認領，認領後這裡就會出現。</div>
-          <button class="btn btn-primary" style="margin-top:10px; width:100%;" onclick="switchTab('script')">去腳本提詞認領</button></div>`;
+      const list = appData.topics.map((t, i) => [t, i]).filter(([t]) => t.canUpload);
+      if (!list.length) return pageHead('上傳影片', '還沒有可以上傳的腳本') + `<div class="card"><div class="say">要先選一支腳本並認領，才能上傳影片。</div><button class="btn btn-primary" style="margin-top:12px; width:100%;" onclick="switchTab('script')">去選腳本</button></div>`;
+      if (!list.some(([, i]) => i === selectedTopicIdx)) selectedTopicIdx = (list.find(([t]) => isRejected(t)) || list.find(([t]) => !isSubmitted(t)) || list[0])[1];
+      const t = appData.topics[selectedTopicIdx], st = up[t.code] || {}, ph = st.phase, code = esc(t.code);
+      if (ph === 'done') {
+        actionBar('總部檢查後，結果會在「目前進度」', '', `<button class="btn btn-primary" onclick="delete up['${code}']; switchTab('tasks')">看目前進度</button>`);
+        return pageHead('上傳影片') + `<div class="card"><div class="big-ok"><i>✓</i><h2>上傳完成</h2><div class="say">${tid(t.code)}${esc(t.title)}<br>共 ${st.count} 支影片，總部收到了。</div></div></div>`;
       }
-      if (!upIdx.includes(selectedTopicIdx)) selectedTopicIdx = upIdx[0];
-      const t = appData.topics[selectedTopicIdx];
-      const opts = appData.topics.map((item, i) =>
-        `<option value="${i}" ${i === selectedTopicIdx ? 'selected' : ''}>${esc(topicOptionLabel(item))}</option>`
-      ).join('');
-      const reg = esc(appData.branchRegion || '本區');
-      const expDays = appData.expireDays || 7;
-
-      let bodyHtml = '';
-      if (t.canUpload) {
-        // 2026-12-18 依狀態換說法（使用者決定 C：表單多一題「第一次／補傳／整支重拍」，由分校自己選）
-        const rej = (appData.rejections || []).find(r => r.topicCode === t.code);
-        const done = isSubmitted(t);
-        let state, btnText, btnClass = 'btn btn-primary';
-        if (rej) {
-          const why = [];
-          if (!rej.face.includes('通過')) why.push('出鏡：' + rej.face);
-          if (!rej.shake.includes('通過')) why.push('晃動：' + rej.shake);
-          if (!rej.light.includes('通過')) why.push('光線：' + rej.light);
-          if (!rej.audio.includes('通過')) why.push('收音：' + rej.audio);
-          if (rej.missingLines.length) why.push('漏念 ' + rej.missingLines.length + ' 句');
-          state = `<div class="quota-box" style="background:var(--danger-soft);"><span style="color:#991b1b;"><b>⚠️ 初檢退件</b>${why.length ? '：' + esc(why.join('、')) : ''}<br>細節在「進度與退件」頁。</span><span class="badge badge-danger">需補拍</span></div>`;
-          btnText = '📤 上傳補拍影片';
-        } else if (done) {
-          state = `<div class="quota-box"><span>✔ 已收到影片，總部已初檢</span><span class="badge badge-success">已交件</span></div>`;
-          btnText = '📤 補傳或重傳影片';
-          btnClass = 'btn btn-soft';
-        } else {
-          state = (t.myClaim && t.myClaim.expiresAt)
-            ? `<div class="quota-box ok-tint"><span>✔ 已為貴校保留名額（期限至 ${esc(t.myClaim.expiresAt.slice(0, 10))}）</span><span class="badge badge-primary">已認領</span></div>`
-            : '';
-          btnText = '📤 上傳影片';
-        }
-        const extraNote = (rej || done) ? `
-          <div class="helper-box muted-box">
-            表單裡請選這次是哪一種：<br>
-            ・<b>補傳漏掉的段落</b>：只傳漏的，和之前的一起用<br>
-            ・<b>整支重拍</b>：所有段落一次傳完，之前傳的全部作廢<br>
-            <span style="color:var(--text-muted); font-size:12.5px;">沒有漏傳、總部也沒通知補拍，就不用再傳。</span>
-          </div>` : '';
-        bodyHtml = `
-          ${state}
-          <div style="margin-top:12px; font-size:13px; color:var(--text-muted); line-height:1.6;">
-            檢查通過後會出現上傳按鈕，點了會開啟貴分校專屬上傳表單，並<b>自動帶入「${esc(appData.branchName)}」與本主題（${esc(t.code)}）</b>（從手機相簿選影片，可多選，單檔最高 1 GB）。
-          </div>
-          ${videoChecks[t.code] ? '' : renderCameraHelp()}
-          ${extraNote}
-          ${renderVideoCheck(t.code, btnText, btnClass)}`;
-      } else if (t.canClaim) {
-        bodyHtml = `
-          <div class="quota-box">
-            <span>上傳前請先認領名額（${reg}區剩 <b>${t.regionRemaining}/${t.regionQuota}</b> 家）</span>
-            <span class="badge badge-warning">尚未認領</span>
-          </div>
-          <div class="btn-row">
-            <button class="btn btn-primary" ${busyAction ? 'disabled' : ''} onclick="handleClaim('${esc(t.code)}')">${busyAction ? '處理中...' : `🙋 立即認領本主題（保留 ${expDays} 天）`}</button>
-          </div>`;
+      const again = isRejected(t) || isSubmitted(t) || (t.myClaim && t.myClaim.uploadedAt);
+      if (again && !st.type) { up[t.code] = Object.assign(st, { type: TYPE_ADD }); }
+      const note = x => isRejected(x) ? '要補拍' : (isSubmitted(x) || (x.myClaim && x.myClaim.uploadedAt)) ? '已經傳過' : x.myClaim && x.myClaim.expiresAt ? `${x.myClaim.expiresAt.slice(0, 10)} 前上傳` : '總部指定';
+      const step1 = `<div class="card">${stepHead(1, '這是哪一支腳本？')}
+        ${list.map(([x, i]) => `<button class="pick ${i === selectedTopicIdx ? 'on' : ''}" ${sending ? 'disabled' : ''} onclick="selectedTopicIdx=${i}; render();"><span class="dot"></span><span><b>${tid(x.code)}${esc(x.title)}</b><small>${esc(note(x))}</small></span></button>`).join('')}</div>`;
+      const typeBox = again && appData.directUpload ? `<div class="card">${stepHead(2, '這次要傳什麼？')}
+        ${[[TYPE_ADD, '只補傳漏掉的段落', '之前傳的還會用'], [TYPE_REDO, '整支重拍', '之前傳的全部不用，請把所有段落一次傳完']].map(([v, a, b]) => `<button class="pick ${st.type === v ? 'on' : ''}" ${sending ? 'disabled' : ''} onclick="up['${code}'].type='${v}'; render();"><span class="dot"></span><span><b>${a}</b><small>${b}</small></span></button>`).join('')}</div>` : '';
+      const n = again && appData.directUpload ? 3 : 2, files = st.files || [];
+      const rows = files.map(f => `<div class="frow ${f.kind}"><i>${f.kind === 'bad' ? '✕' : f.kind === 'ok' ? '✓' : '？'}</i><div>${esc(f.name)}<small>${f.kind === 'ok' ? mb(f.file.size) : esc(f.text)}</small></div></div>`).join('');
+      const pick = (txt, cls) => `<button class="btn ${cls}" onclick="pickVideos('${code}')">${txt}</button>`;
+      let title = '選影片', body = '';
+      if (!appData.directUpload) {
+        title = '上傳影片'; body = `<div class="say">按下方按鈕，會打開上傳表單，分校和腳本已經幫你填好。<br>請把這支腳本拍的影片<b>一次全部選起來</b>。</div>`;
+        actionBar(tid(t.code) + '直拍、4K 的影片', '', `<a class="btn btn-primary" href="${esc(formUrl(t.code))}" target="_blank" rel="noopener">開啟上傳表單</a>`);
+      } else if (!ph) {
+        body = `<div class="say">把這支腳本拍的影片<b>一次全部選起來</b>。<br>還沒拍的話，先用手機的「相機」App 拍好再回來。</div>`;
+        actionBar(`第 ${n} 步：選直拍、4K 的影片`, '', pick('從相簿選影片', 'btn-primary'));
+      } else if (ph === 'checking') {
+        title = '檢查影片中…'; body = `<div class="say" role="status">正在看是不是直拍、4K，請等一下。</div>`;
+        actionBar(tid(t.code) + '檢查中', '', '<button class="btn btn-primary" disabled>檢查中…</button>');
+      } else if (ph === 'bad') {
+        const k = files.filter(f => f.kind === 'bad').length;
+        title = `有 ${k} 支要重拍`;
+        body = rows + (files.some(f => f.text.includes('不是 4K')) ? `<div class="helper-box muted-box" style="font-size:15px;"><b>怎麼改成 4K</b><br>iPhone：設定 → 相機 → 錄影 → 4K<br>Android：相機的錄影設定選 UHD／4K</div>` : '');
+        actionBar(tid(t.code) + '重拍後再選一次', '', pick('重新選影片', 'btn-primary'));
+      } else if (ph === 'ready') {
+        title = `選好了，共 ${files.length} 支`; body = rows;
+        actionBar(tid(t.code) + '確認沒選錯，就可以上傳', '', `<button class="btn btn-primary" style="flex:2;" onclick="startUpload('${code}')">上傳這 ${files.length} 支影片</button>` + pick('重新選', 'btn-outline'));
+      } else if (ph === 'sending') {
+        title = '上傳中…'; body = `<div class="pbar"><span id="upBar"></span></div><div class="say" style="margin-top:10px;"><b id="upTxt" style="font-size:20px;"></b><br>請讓<b>螢幕亮著、停在這一頁</b>。<br>鎖屏或切到別的 App 會暫停，回來會自動接著傳。</div>`;
+        actionBar(tid(t.code) + '傳完會告訴你', '', '<button class="btn btn-primary" disabled>上傳中…</button>');
       } else {
-        bodyHtml = `
-          <div class="quota-box">
-            <span style="color:#991b1b;">本主題在 <b>${reg}</b> 區名額已滿（${t.regionClaimed}/${t.regionQuota} 家），請改選上方其他尚有名額的主題。</span>
-            <span class="badge badge-danger">⛔ 已額滿</span>
-          </div>`;
+        title = '還沒傳完'; body = `<div class="why" style="margin-top:0;"><b>${esc(st.error)}</b><br>已經傳好的不用重傳，按下方按鈕會接著傳。</div>${formUrl(t.code) ? `<div class="say" style="margin-top:12px;">試了幾次都不行？<a href="${esc(formUrl(t.code))}" target="_blank" rel="noopener">改用上傳表單</a></div>` : ''}`;
+        actionBar(tid(t.code) + '確認有網路，再按一次', '', `<button class="btn btn-primary" style="flex:2;" onclick="startUpload('${code}')">繼續上傳</button>` + pick('重新選', 'btn-outline'));
       }
-
-      return `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <label style="font-size:12px; font-weight:700; color:var(--text-muted);">步驟 1：確認本次拍攝的主題</label>
-            ${t.isNew ? '<span class="badge badge-new">NEW</span>' : ''}
-          </div>
-          ${renderTopicPicker(upIdx)}
-          ${bodyHtml}
-        </div>
-      `;
+      if (ph === 'sending') setTimeout(() => showProgress(st), 0);
+      return pageHead('上傳影片', again && appData.directUpload ? '照 1、2、3 做就好。' : '照 1、2 做就好。') + step1 + typeBox + `<div class="card" id="step2">${stepHead(n, title)}${body}</div>`;
     }
 
     function openPrompter() {
