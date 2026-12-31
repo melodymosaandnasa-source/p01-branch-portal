@@ -1205,15 +1205,36 @@
     }
 
     const CHUNK = 16 * 1024 * 1024;   // Google 規定要是 256KB 的倍數
-    const api = payload => new Promise((ok, no) => callApi(Object.assign({ token: INITIAL_TOKEN, pin: sessionStorage.getItem('pin_' + INITIAL_TOKEN) }, payload), x => x && x.ok ? ok(x) : no(Object.assign(new Error((x && x.error) || '總部系統沒有回應'), { missing: x && x.missing })), m => no(new Error(m))));
+    const api = payload => new Promise((ok, no) => callApi(Object.assign({ token: INITIAL_TOKEN, pin: sessionStorage.getItem('pin_' + INITIAL_TOKEN) }, payload), x => x && x.ok ? ok(x) : no(Object.assign(new Error((x && x.error) || '總部系統沒有回應'), { missing: x && x.missing })), () => no(Object.assign(new Error('網路斷了'), { net: true }))));
+    // 2026-12-31 手機鎖屏或切到別的 App，瀏覽器會把網頁暫停，網頁擋不了。能做的是：傳的時候不讓螢幕自動變暗，回來就自動接著傳
+    let curXhr = null, lastMove = 0, awake = null;
+    async function keepAwake() {
+      try { awake = await navigator.wakeLock.request('screen'); } catch (e) { awake = null; }
+      if (!sending) letSleep();
+    }
+    function letSleep() { if (awake) awake.release().catch(() => {}); awake = null; }
+    function resumeUpload() {
+      if (document.hidden) return;
+      if (sending) {
+        keepAwake();   // 切走時系統會取消「螢幕保持亮著」，回來要重新要一次
+        const m = lastMove;
+        setTimeout(() => { if (sending && curXhr && lastMove === m) curXhr.abort(); }, 4000);   // 4 秒沒動靜＝連線已經斷了，馬上重接
+        return;
+      }
+      const code = Object.keys(up).find(k => up[k].phase === 'error' && up[k].net);
+      if (code) startUpload(code);
+    }
+    document.addEventListener('visibilitychange', resumeUpload);
+    window.addEventListener('online', resumeUpload);
+
     function putPart(url, body, range, onProg) {
       return new Promise(done => {
-        const x = new XMLHttpRequest();
+        const x = curXhr = new XMLHttpRequest();
         x.open('PUT', url);
         x.setRequestHeader('Content-Range', range);
         x.upload.onprogress = e => { alive(); if (onProg) onProg(e.loaded); };
         // 60 秒完全沒動靜就當作斷線，走續傳
-        let idle = 0; const alive = () => { clearTimeout(idle); idle = setTimeout(() => x.abort(), 60000); };
+        let idle = 0; const alive = () => { lastMove = Date.now(); clearTimeout(idle); idle = setTimeout(() => x.abort(), 60000); };
         x.onabort = () => done({ status: 0 });
         x.onloadend = () => clearTimeout(idle);
         x.onload = () => { clearTimeout(idle); const g = (x.getResponseHeader('Range') || '').match(/-(\d+)$/); done({ status: x.status, next: g ? Number(g[1]) + 1 : 0 }); };
@@ -1243,7 +1264,7 @@
         const a = await putPart(item.url, item.file.slice(at, end), `bytes ${at}-${end - 1}/${size}`, n => onProg(Math.min(size, at + n)));
         if (a.status === 200 || a.status === 201) return;
         if (a.status === 308 && a.next > at) { at = a.next; fails = 0; continue; }
-        if (++fails > 5) throw new Error('網路不穩，傳到一半停住了');
+        if (++fails > 5) throw Object.assign(new Error('網路不穩，傳到一半停住了'), { net: true });
         await new Promise(k => setTimeout(k, 1500 * fails));
         ask = true;
       }
@@ -1259,8 +1280,7 @@
       if (!st || sending) return;
       sending = true; st.phase = 'sending'; st.error = '';
       render(); showProgress(st);
-      let lock = null;
-      try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}   // 傳的時候螢幕不要自己關掉
+      keepAwake();
       try {
         const type = st.type || TYPE_FIRST;
         const fresh = st.files.filter(f => !f.done && !f.url);
@@ -1278,12 +1298,12 @@
         sending = false;
         applyAppData(res);
       } catch (e) {
-        st.phase = 'error'; st.error = e && e.message ? e.message : String(e);
+        st.phase = 'error'; st.error = e && e.message ? e.message : String(e); st.net = Boolean(e && e.net);
         // 總部核對後說沒收完整的，下次重新傳
         ((e && e.missing) || []).forEach(id => st.files.forEach(f => { if (f.id === id) Object.assign(f, { done: false, url: null, started: false, sent: 0 }); }));
       }
       sending = false;
-      if (lock) lock.release().catch(() => {});
+      letSleep();
       render();
     }
     window.addEventListener('beforeunload', e => { if (sending) { e.preventDefault(); e.returnValue = ''; } });
@@ -1332,7 +1352,7 @@
         title = `選好了，共 ${files.length} 支`; body = rows;
         actionBar(tid(t.code) + '確認沒選錯，就可以上傳', '', `<button class="btn btn-primary" style="flex:2;" onclick="startUpload('${code}')">上傳這 ${files.length} 支影片</button>` + pick('重新選', 'btn-outline'));
       } else if (ph === 'sending') {
-        title = '上傳中…'; body = `<div class="pbar"><span id="upBar"></span></div><div class="say" style="margin-top:10px;"><b id="upTxt" style="font-size:20px;"></b><br>請<b>不要關掉這一頁</b>，也不要切到別的 App。</div>`;
+        title = '上傳中…'; body = `<div class="pbar"><span id="upBar"></span></div><div class="say" style="margin-top:10px;"><b id="upTxt" style="font-size:20px;"></b><br>請讓<b>螢幕亮著、停在這一頁</b>。<br>鎖屏或切到別的 App 會暫停，回來會自動接著傳。</div>`;
         actionBar(tid(t.code) + '傳完會告訴你', '', '<button class="btn btn-primary" disabled>上傳中…</button>');
       } else {
         title = '還沒傳完'; body = `<div class="why" style="margin-top:0;"><b>${esc(st.error)}</b><br>已經傳好的不用重傳，按下方按鈕會接著傳。</div>${formUrl(t.code) ? `<div class="say" style="margin-top:12px;">試了幾次都不行？<a href="${esc(formUrl(t.code))}" target="_blank" rel="noopener">改用上傳表單</a></div>` : ''}`;
