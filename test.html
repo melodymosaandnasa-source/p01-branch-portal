@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#f6f5f2" />
+  <title>分校拍片作業台（測試頁）</title>
+  <style>
+    :root {
+      --bg: #f6f5f2;
+      --surface: #ffffff;
+      --surface-soft: #ecebe7;
+      --text: #1d1d1f;
+      --text-muted: #6b6b70;
+      --border: #e4e2dd;
+      --primary: #d9634a;
+      --primary-soft: #fbe9e4;
+      --primary-line: #f2c8be;
+      --primary-deep: #7a2c1c;
+      --primary-hover: #c4553e;
+      --danger: #c0392b;
+      --danger-soft: #fbe4e1;
+      --success: #2f8f5b;
+      --success-soft: #e3f3ea;
+      --warning: #b7791f;
+      --warning-soft: #fffbeb;
+      --radius: 14px;
+    }
+    /* 木森英語：和愛美語同一份網頁，只換顏色與標誌（2026-12-30） */
+    html[data-brand="musen"] { --head:#0f7565; --bg:#f3f7f4; --surface-soft:#e4ede8; --border:#d5e2db; --primary:#0f7565; --primary-soft:#e0f3ee; --primary-line:#a9dccf; --primary-deep:#0b5b50; --primary-hover:#0b5b50; }
+    html[data-brand="musen"] body { background:#dfe9e3; }
+    html[data-brand="musen"] .topbar { background:rgba(243,247,244,0.94); }
+    html[data-brand="musen"] .branch-badge, html[data-brand="musen"] .nav-btn.active { background:var(--primary-deep); }
+    html {
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      background: #e9e7e2;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overscroll-behavior-y: none;
+    }
+    button, a, .wheel-row {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 32px rgba(29,29,31,0.10);
+    }
+    .topbar {
+      background: rgba(246, 245, 242, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: calc(13px + env(safe-area-inset-top)) 15px 12px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      row-gap: 8px;
+    }
+    .tb-title { font-size: 17px; font-weight: 800; color: var(--text); }
+    .tb-sub { font-size: 11px; color: var(--text-muted); }
+    .topbar-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 100%; }
+    .branch-badge {
+      background: var(--text);
+      color: #ffffff;
+      border: none;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .refresh-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 100ms ease-out, background 120ms;
+    }
+    .refresh-btn:active { transform: scale(0.97); }
+    @media (hover: hover) and (pointer: fine) {
+      .refresh-btn:hover { background: #f1f0ec; }
+    }
+    .content { flex: 1; padding: 14px 14px calc(92px + env(safe-area-inset-bottom)); overflow-y: auto; }
+    .toast-banner {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .toast-ok { background: var(--success-soft); color: #1d5d3b; border: 1px solid #b5dec6; }
+    .toast-err { background: var(--danger-soft); color: #922b21; border: 1px solid #f0b8b2; }
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 15px;
+      border: 1px solid var(--border);
+      margin-bottom: 13px;
+    }
+    .card-alert { border-left: 4px solid var(--danger); background: #fffbfa; }
+    .card-claim { border-left: 4px solid var(--text); }
+    .card-new { border-left: 4px solid var(--primary); }
+    .card-done { border-left: 4px solid var(--success); }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 15px 2px 8px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+    .badge-primary { background: var(--primary-soft); color: var(--primary); }
+    .badge-new { background: var(--primary); color: #ffffff; letter-spacing: 0.5px; }
+    .badge-neutral { background: var(--surface-soft); color: var(--text-muted); }
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      min-height: 45px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 100ms ease-out, background 120ms, opacity 120ms;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1px solid #d8d5ce; }
+    .btn-soft { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-line); }
+    .btn-ghost-danger {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      min-height: 36px;
+      padding: 6px 12px;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+      .btn-outline:hover:not(:disabled) { background: #f6f5f2; }
+      .btn-soft:hover:not(:disabled) { background: var(--primary-line); }
+    }
+    .quota-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .quota-box.ok-tint {
+      background: var(--primary-soft);
+      border-color: var(--primary-line);
+      color: var(--primary-deep);
+    }
+    .helper-box {
+      margin-top: 10px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-line);
+      color: var(--primary-deep);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    /* 上傳前檢查影片 */
+    .vc-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .vc-item { border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.6; border: 1px solid transparent; }
+    .vc-item b { overflow-wrap: anywhere; }
+    .vc-ok { background: var(--success-soft); color: #1d5d3b; border-color: #b5dec6; }
+    .vc-bad { background: var(--danger); color: #fff; }
+    .vc-unknown { background: var(--warning-soft); color: #7a4f10; border-color: #ecd9a8; }
+    .muted-box {
+      background: var(--bg);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    /* 認領、上傳的主要按鈕固定在分頁列上方，不必往下找（2026-12-30 使用者：認領不好按） */
+    .action-bar { position: fixed; bottom: var(--nav-h, 66px); width: 100%; max-width: 430px; background: var(--surface); border-top: 1px solid var(--border); padding: 9px 14px 10px; z-index: 29; box-shadow: 0 -6px 18px rgba(29,29,31,0.07); }
+    .action-bar:empty { display: none; }
+    .action-bar .btn-row { margin-top: 7px; }
+    .ab-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 1.4; }
+    .page-head { background: var(--head, #b5452e); color: #fff; border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; }
+    .page-head h1 { margin: 0; font-size: 22px; font-weight: 900; line-height: 1.3; }
+    .page-head p { margin: 4px 0 0; font-size: 15px; line-height: 1.55; font-weight: 600; }
+    .step-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 19px; font-weight: 900; line-height: 1.3; }
+    .step-head i { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--primary); color: #fff; font-style: normal; font-size: 18px; display: inline-flex; align-items: center; justify-content: center; }
+    .step-head.done i { background: var(--success); }
+    .pick { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; font: inherit; color: var(--text); background: #fff; border: 2px solid var(--border); border-radius: 12px; padding: 13px 12px; margin-top: 8px; cursor: pointer; }
+    .pick:first-of-type { margin-top: 0; }
+    .pick .dot { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #b9b6af; } .pick b { font-size: 16px; line-height: 1.4; } .pick small { display: block; font-size: 14px; color: var(--text-muted); line-height: 1.5; margin-top: 2px; }
+    .pick.on { border-color: var(--primary); background: var(--primary-soft); } .pick.on .dot { border: 7px solid var(--primary); background: #fff; } .pick:disabled { cursor: default; }
+    .say { font-size: 16px; line-height: 1.65; }
+    .frow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 15px; line-height: 1.45; } .frow:first-child { border-top: none; }
+    .frow > i { flex: none; width: 24px; text-align: center; font-style: normal; font-weight: 900; } .frow > div { flex: 1; min-width: 0; overflow-wrap: anywhere; } .frow small { display: block; font-size: 14px; }
+    .frow.ok > i { color: var(--success); } .frow.bad { color: var(--danger); font-weight: 700; } .frow.unknown > i { color: var(--warning); }
+    .pbar { height: 14px; border-radius: 99px; background: var(--surface-soft); overflow: hidden; } .pbar span { display: block; height: 100%; width: 0; background: var(--primary); transition: width 200ms linear; }
+    .big-ok { text-align: center; padding: 10px 0 4px; } .big-ok i { display: inline-flex; width: 68px; height: 68px; border-radius: 50%; background: var(--success); color: #fff; font-size: 38px; font-style: normal; align-items: center; justify-content: center; } .big-ok h2 { margin: 12px 0 4px; font-size: 22px; }
+    /* 進度頁：一種狀態一個顏色 */
+    .grp { border-radius: 16px; margin-bottom: 16px; overflow: hidden; border: 2px solid var(--g); background: #fff; }
+    .grp > header { background: var(--g); color: #fff; padding: 11px 14px; } .grp h2 { margin: 0; font-size: 19px; font-weight: 900; display: flex; justify-content: space-between; } .grp header p { margin: 2px 0 0; font-size: 15px; font-weight: 600; line-height: 1.5; }
+    .grp article { padding: 14px; border-top: 1px solid var(--border); } .grp header + article { border-top: none; } .grp article h3 { margin: 0; font-size: 17px; line-height: 1.45; } .grp article p { margin: 6px 0 0; font-size: 15px; line-height: 1.6; }
+    .g-red { --g:#b93224; } .g-todo { --g:#a85b00; } .g-wait { --g:#2b62a8; } .g-ok { --g:#23774a; }
+    .why { background: var(--danger-soft); color: #8d2318; border-radius: 10px; padding: 10px 12px; margin-top: 10px; font-size: 15px; line-height: 1.65; }
+    .dl-card { display: flex; gap: 12px; } .dl-thumb { width: 84px; aspect-ratio: 9/16; object-fit: cover; border-radius: 9px; background: var(--surface-soft); flex: none; }
+    .cap-box { margin-top: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 132px; overflow-y: auto; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 430px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      padding: 8px 6px calc(10px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px 4px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: transform 100ms ease-out, background 120ms, color 120ms;
+    }
+    .nav-btn:active { transform: scale(0.96); }
+    .nav-btn.active { background: var(--text); color: #ffffff; font-weight: 700; }
+    .nav-ico { display: inline-flex; position: relative; width: 22px; height: 22px; align-items: center; justify-content: center; }
+    .nav-ico svg { width: 20px; height: 20px; }
+    .nav-dot {
+      position: absolute;
+      top: -5px;
+      right: -9px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--primary);
+      border: 2px solid #ffffff;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .gate-box {
+      margin: 48px 18px;
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 24px 18px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .form-input, .form-select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #d8d5ce;
+      font-size: 16px; /* 2026-12-18：16 以上 iPhone 點輸入框才不會自動放大（所以不必再禁止縮放） */
+      margin-top: 8px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .script-segment { border-left: 3px solid var(--primary); padding-left: 12px; margin-bottom: 14px; }
+    .wheel-wrap { position: relative; margin-top: 8px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #faf9f7; }
+    .wheel { height: 222px; overflow-y: auto; scroll-snap-type: y mandatory; padding: 74px 0; scrollbar-width: none; overscroll-behavior: contain; }
+    .wheel::-webkit-scrollbar { display: none; }
+    .wheel-row { height: 74px; scroll-snap-align: center; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; cursor: pointer; color: var(--text-muted); transition: color .15s, background .15s; }
+    .wheel-row.on { background: #ffffff; color: var(--text); }
+    .wheel-title { font-size: 16px; font-weight: 800; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .tid { display:inline-block; font-family:Consolas,Menlo,monospace; font-weight:800; font-size:.9em; letter-spacing:.5px; color:var(--primary); background:var(--primary-soft); border:1px solid var(--primary-line); border-radius:6px; padding:1px 6px; margin-right:6px; white-space:nowrap; }
+    .find-row { display:flex; gap:8px; margin-top:8px; }
+    .find-row input { flex:1; min-width:0; height:44px; padding:0 12px; font-size:16px; border:1px solid #d8d5ce; border-radius:9px; background:var(--surface); color:var(--text); }
+    .find-row button { width:64px; height:44px; border:none; border-radius:9px; background:var(--text); color:#fff; font-size:15px; font-weight:700; cursor:pointer; }
+    .find-msg { margin-top:6px; font-size:14px; font-weight:700; color:#922b21; }
+    .wheel-chips { margin-top: 5px; display: flex; gap: 6px; font-size: 12px; flex-wrap: wrap; }
+    .wheel-band { position: absolute; left: 6px; right: 6px; top: 74px; height: 74px; border-top: 2px solid var(--primary); border-bottom: 2px solid var(--primary); border-radius: 4px; pointer-events: none; }
+    .wheel-fade { position: absolute; left: 0; right: 0; height: 74px; pointer-events: none; }
+    .wheel-fade.top { top: 0; background: linear-gradient(rgba(246,245,242,0.92), rgba(246,245,242,0.12)); }
+    .wheel-fade.bottom { bottom: 0; background: linear-gradient(rgba(246,245,242,0.12), rgba(246,245,242,0.92)); }
+    .wheel-hint { margin-top: 6px; text-align: center; font-size: 14px; color: var(--text-muted); }
+    .tc-chip { padding: 1px 8px; border-radius: 999px; background: var(--surface-soft); color: var(--text-muted); border: 1px solid var(--border); }
+    .tc-chip.lv { font-weight: 800; letter-spacing: 1px; }
+    .tc-chip.lv1 { background: #e3f3ea; color: #2f8f5b; border-color: #b5dec6; }
+    .tc-chip.lv2 { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .tc-chip.lv3 { background: #fdf2f8; color: #be185d; border-color: #fbcfe8; }
+    .tc-chip.new { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-line); }
+    .tc-chip.ok { background: var(--success-soft); color: var(--success); border-color: #b5dec6; }
+    .tc-chip.bad { background: var(--danger-soft); color: var(--danger); border-color: #f0b8b2; }
+    .tc-chip.pri { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-line); }
+    .demo-btn { margin-top: 8px; padding: 8px 14px; font-size: 14px; font-weight: 700; color: #ffffff; background: var(--text); border: none; border-radius: 999px; cursor: pointer; }
+    .shot-thumb { width: 66px; flex: none; border-radius: 8px; border: 1px solid var(--border); cursor: zoom-in; background: #fff; }
+    /* 拍攝須知：2026-12-29 使用者選 C 大膽海報（樣張在 _測試/2026-12-29_拍攝須知改版） */
+    .gd section { --c:#2563eb; --s:#eff6ff; --d:#1e3a8a; border-radius:16px; margin-bottom:14px; overflow:hidden; background:#fff; }
+    .gd .gs-pos { --c:#dc2626; --s:#fef2f2; --d:#991b1b; } .gd .gs-safe { --c:#c2410c; --s:#fff7ed; --d:#9a3412; }
+    .gd .gs-env { --c:#047857; --s:#ecfdf5; --d:#065f46; } .gd .gs-act { --c:#6d28d9; --s:#f5f3ff; --d:#4c1d95; }
+    .gd ul { list-style:none; margin:0; padding:0; } .gd .gh { display:flex; align-items:center; gap:8px; font-weight:800; font-size:17px; }
+    .gd .gh em { margin-left:auto; font-style:normal; font-size:12px; padding:3px 10px; border-radius:99px; }
+    .gd .gk { font-size:16px; font-weight:800; line-height:1.45; color:#111827; } .gd .gt { font-size:14px; line-height:1.7; color:#4b5563; margin-top:3px; } .gd .gt b { color:#111827; }
+    .gd .gn { display:inline-block; margin-top:6px; font-size:13px; font-weight:700; line-height:1.5; color:#b91c1c; background:#fee2e2; border-radius:8px; padding:3px 9px; }
+    .gd .gc { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .gd .gc div { text-align:center; border-radius:12px; padding:10px 4px; } .gd .gc b { display:block; font-size:24px; line-height:1.15; } .gd .gc span { font-size:12px; font-weight:700; }
+    .gd .gf { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .gd .gf>div { text-align:center; font-size:13px; line-height:1.5; border-radius:12px; padding:8px; } .gd .gf svg { width:100%; display:block; border-radius:8px; margin-bottom:6px; } .gd .gf b { display:block; font-size:15px; }
+    .gd .ok { background:#ecfdf5; color:#065f46; border:2px solid #10b981; } .gd .bad { background:#fef2f2; color:#991b1b; border:2px solid #ef4444; }
+    .gd .gsafe { max-width:240px; margin:0 auto; } .gd .gsafe svg { display:block; border-radius:10px; }
+    .gd-c section { background:var(--c); padding:18px 14px 14px; border-radius:22px; } .gd-c .gh { color:#fff; font-size:22px; gap:4px 6px; flex-wrap:wrap; white-space:nowrap; padding:0 4px 12px; } .gd-c .gi { font-size:22px; } .gd-c .gh em { background:#fde047; color:#7f1d1d; font-size:12px; padding:3px 8px; }
+    .gd-c .gs-set { --c:#1d4ed8; } .gd-c .gs-safe { --c:#fbbf24; --d:#78350f; } .gd-c .gs-safe .gh { color:#451a03; }
+    .gd-c .gc { padding-bottom:10px; } .gd-c .gc div { background:#fde047; color:#1e3a8a; } .gd-c .gc b { font-size:28px; font-weight:900; }
+    .gd-c li { background:#fff; border-radius:14px; padding:12px 14px; margin-bottom:8px; } .gd .gk span { display:inline-block; } .gd .gk span, .gd .gf>div { text-wrap:balance; } .gd .gt { text-wrap:pretty; } .gd-c .gk { font-size:18px; font-weight:900; color:var(--d); } .gd-c .gn { background:#111827; color:#fff; } .gd-c .gf { padding-top:4px; } .gd-c .gsafe { padding-top:6px; }
+    .card-tag { background: var(--surface-soft); color: var(--text); font-weight: 700; padding: 2px 7px; border-radius: 6px; font-size: 11px; margin-left: 6px; }
+
+    .prompter-overlay {
+      position: fixed;
+      inset: 0;
+      background: #0b0f19;
+      color: #f8fafc;
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      max-width: 430px;
+      margin: 0 auto;
+    }
+    .prompter-overlay.open { display: flex; }
+    .prompter-top {
+      padding: 12px 14px;
+      background: #111827;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .prompter-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 36px 20px 120px;
+      line-height: 1.65;
+      font-weight: 600;
+      font-size: 26px;
+    }
+    .prompter-controls {
+      background: #111827;
+      padding: 12px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <img id="brandLogo" alt="" style="display:none; height:38px;" />
+      <div style="margin-right:auto;">
+        <div class="tb-title">分校拍片作業台</div>
+        <div class="tb-sub" id="tbSub">僅限本校查閱與交件</div>
+      </div>
+      <div class="topbar-right">
+        <button id="fontBtn" class="refresh-btn" onclick="cycleFont()" aria-label="調整字級">字級：標準</button>
+        <button id="refreshBtn" class="refresh-btn" style="display:none;" onclick="refreshData()">重新整理</button>
+        <span id="branchBadge" class="branch-badge">未驗證</span>
+      </div>
+    </header>
+
+    <main id="mainContent" class="content"></main>
+
+    <div id="actionBar" class="action-bar"></div>
+    <input id="videoPick" type="file" accept="video/*" multiple aria-label="選影片檢查" tabindex="-1" style="position:fixed; left:-9999px; width:1px; height:1px; opacity:0;" />
+
+    <nav id="bottomNav" class="bottom-nav" style="display:none;">
+      <button class="nav-btn active" data-tab="guide" onclick="switchTab('guide')">
+        <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+        <span>拍攝須知</span>
+      </button>
+      <button class="nav-btn" data-tab="script" onclick="switchTab('script')">
+        <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>
+        <span>選腳本</span>
+      </button>
+      <button class="nav-btn" data-tab="upload" onclick="switchTab('upload')">
+        <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>
+        <span>上傳影片</span>
+      </button>
+      <button class="nav-btn" data-tab="tasks" onclick="switchTab('tasks')">
+        <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><polyline points="8 11 11 14 16 9"/></svg><span id="tasksDot" class="nav-dot" style="display:none;"></span></span>
+        <span>目前進度</span>
+      </button>
+      <button class="nav-btn" data-tab="download" onclick="switchTab('download')">
+        <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+        <span>下載成品</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="shotOverlay" onclick="this.style.display='none'" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:200; align-items:center; justify-content:center; flex-direction:column; gap:10px;">
+    <img id="shotOverlayImg" alt="構圖示意" style="max-width:88vw; max-height:80vh; border-radius:12px; background:#fff;" />
+    <div style="color:#fff; font-size:14px;">點一下關閉</div>
+  </div>
+
+  <div id="demoOverlay" onclick="if(event.target.id!=='demoVideo')closeDemo()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:200; align-items:center; justify-content:center; flex-direction:column; gap:10px;">
+    <video id="demoVideo" controls playsinline loop preload="none" style="max-width:94vw; max-height:84vh; border-radius:12px; background:#f4f6fa;"></video>
+    <button class="btn btn-outline" style="background:#fff; flex:none; width:auto; padding:10px 28px;" onclick="closeDemo()">關閉示範</button>
+  </div>
+
+  <div id="prompterOverlay" class="prompter-overlay">
+    <div class="prompter-top">
+      <span id="prompterTitle" style="font-size:14px; font-weight:700;">提詞模式</span>
+      <button class="btn" style="flex:0 0 68px; padding:6px; background:#dc2626; color:#fff;" onclick="closePrompter()">關閉</button>
+    </div>
+    <div id="prompterBody" class="prompter-body"></div>
+    <div class="prompter-controls">
+      <div style="display:flex; align-items:center; gap:10px; font-size:12px; color:#cbd5e1;">
+        <span>字體</span>
+        <input type="range" min="18" max="40" value="26" style="flex:1;" oninput="document.getElementById('prompterBody').style.fontSize = this.value + 'px'" />
+        <span>速度</span>
+        <input type="range" min="1" max="5" value="2" style="flex:1;" oninput="prompterSpeed = Number(this.value)" />
+      </div>
+      <div class="btn-row" style="margin-top:0;">
+        <button id="prompterPlayBtn" class="btn btn-primary" onclick="togglePrompterScroll()">▶ 開始自動捲動</button>
+        <button class="btn" style="background:#1f2937; color:#fff; flex:0 0 84px;" onclick="document.getElementById('prompterBody').scrollTop = 0">回頂部</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 2026-12-30 品牌：同一份網頁，網址帶 b=musen 就是木森（通行卡已帶好）；沒帶＝愛美語。
+    // 兩邊各有自己的後端、試算表、表單、雲端資料夾，彼此看不到。木森後端部署好後把網址填進 api。
+    const BRANDS = {
+      amy: { api: 'https://script.google.com/macros/s/AKfycbwGyGheoMi6Gd3ka9Nom_wS9fMpLTZwOTjLUAiTVvK9r0mhfc0X4xoUmwzx4MpYqcShwA/exec' },
+      musen: { api: '', name: '木森英語', prefix: '木森_', logo: 'brand/musen.png', theme: '#f3f7f4' }
+    };
+    const BRAND_KEY = new URLSearchParams(window.location.search).get('b') === 'musen' ? 'musen' : 'amy';
+    const BRAND = BRANDS[BRAND_KEY];
+    const API_URL = BRAND.api;
+    if (BRAND.name) {
+      document.documentElement.dataset.brand = BRAND_KEY;
+      document.title = BRAND.name + '｜分校拍片作業台';
+      document.querySelector('meta[name=theme-color]').content = BRAND.theme;
+      document.getElementById('tbSub').textContent = BRAND.name + '｜僅限本校使用';
+      const lg = document.getElementById('brandLogo'); lg.src = BRAND.logo; lg.alt = BRAND.name; lg.style.display = 'block';
+    }
+    // 後台的分校名帶「木森_」（避免和愛美語同名分校混在一起），畫面上不顯示；表單照原名帶入
+    const showBranch = n => (BRAND.prefix && String(n).startsWith(BRAND.prefix)) ? String(n).slice(BRAND.prefix.length) : String(n || '');
+    const INITIAL_TOKEN = (new URLSearchParams(window.location.search).get('t') || '').trim();
+    let appData = null;
+    let currentTab = 'guide';   // 2026-12-30 使用者：打開先看拍攝須知
+    let selectedTopicIdx = 0;
+    let prompterTimer = null;
+    let prompterSpeed = 2;
+    let busyAction = false;
+    let toastMsg = null;
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function init() {
+      if (!API_URL) {
+        document.getElementById('mainContent').innerHTML = '<div class="gate-box"><h3 style="margin:0 0 8px;">還沒開放</h3><p style="font-size:14px; line-height:1.6; color:var(--text-muted);">' + esc(BRAND.name) + '作業台準備中，開放後總部會通知。</p></div>';
+        return;
+      }
+      if (!INITIAL_TOKEN) {
+        document.getElementById('mainContent').innerHTML = `
+          <div class="gate-box">
+            <h3 style="margin:0 0 8px;">缺少分校專屬連結</h3>
+            <p style="font-size:13px; color:var(--text-muted); line-height:1.5;">
+              請使用總部發給貴分校的專屬網址或 QR Code 開啟（網址後方需帶有 <code>?t=...</code>）。
+            </p>
+          </div>`;
+        return;
+      }
+
+      const savedPin = sessionStorage.getItem('pin_' + INITIAL_TOKEN);
+      if (savedPin) verifyAndLoad(savedPin);
+      else renderPinGate('');
+    }
+
+    function renderPinGate(errMsg) {
+      document.getElementById('bottomNav').style.display = 'none';
+      document.getElementById('actionBar').innerHTML = '';
+      document.getElementById('refreshBtn').style.display = 'none';
+      document.getElementById('mainContent').innerHTML = `
+        <div class="gate-box">
+          <h3 style="margin:0 0 6px;">輸入分校 4 位數通行碼</h3>
+          <p style="font-size:13px; color:var(--text-muted); margin:0 0 12px;">確認為貴分校人員後，將載入專屬任務與腳本。</p>
+          <input id="pinInput" class="form-input" type="password" inputmode="numeric" maxlength="6" placeholder="請輸入通行碼" style="text-align:center; letter-spacing:4px;" onkeydown="if(event.key==='Enter')submitPin()" />
+          ${errMsg ? `<div style="color:var(--danger); font-size:12px; margin-top:8px;">${esc(errMsg)}</div>` : ''}
+          <button class="btn btn-primary" style="width:100%; margin-top:14px;" onclick="submitPin()">進入作業台</button>
+        </div>
+      `;
+    }
+
+    function submitPin() {
+      const pin = document.getElementById('pinInput').value.trim();
+      if (!pin) return;
+      verifyAndLoad(pin);
+    }
+
+    function refreshData() {
+      const savedPin = sessionStorage.getItem('pin_' + INITIAL_TOKEN);
+      if (savedPin) verifyAndLoad(savedPin);
+    }
+
+    function callApi(payload, onSuccess, onError) {
+      fetch(API_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        credentials: 'omit',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('伺服器回應異常（HTTP ' + resp.status + '）');
+          return resp.text();
+        })
+        .then(function(txt) {
+          var res;
+          try {
+            res = JSON.parse(txt);
+          } catch (parseErr) {
+            throw new Error('後端 API 尚未切換完成，請確認 Apps Script 已貼上新版並建立新版本部署');
+          }
+          onSuccess(res);
+        })
+        .catch(function(err) {
+          onError(err && err.message ? err.message : String(err));
+        });
+    }
+
+    function verifyAndLoad(pin) {
+      document.getElementById('mainContent').innerHTML = '<div style="text-align:center; padding:48px 20px; color:var(--text-muted);">驗證並載入貴分校資料中...</div>';
+      callApi({ action: 'load', token: INITIAL_TOKEN, pin: pin }, function(res) {
+        if (!res || !res.ok) {
+          sessionStorage.removeItem('pin_' + INITIAL_TOKEN);
+          renderPinGate((res && res.error) || '驗證失敗');
+          return;
+        }
+        sessionStorage.setItem('pin_' + INITIAL_TOKEN, pin);
+        applyAppData(res);
+        startViewTimer(pin);
+      }, function(msg) {
+        renderPinGate('系統連線錯誤：' + msg);
+      });
+    }
+
+    // 2026-12-20 後台統計：畫面實際顯示滿 7 秒才記一次瀏覽（切到別的 App、鎖螢幕、分頁在背景都不算秒數）；
+    // 同一台手機同一天只送一次，後端也會擋同分校同一天重複。送失敗不影響分校操作。
+    const VIEW_MIN_MS = 7000;
+    let viewTimerStarted = false;
+    function startViewTimer(pin) {
+      if (viewTimerStarted) return;
+      viewTimerStarted = true;
+      const d = new Date();
+      const day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const key = 'viewlog_' + INITIAL_TOKEN + '_' + day;
+      try { if (localStorage.getItem(key)) return; } catch (e) {}
+      let shown = 0;
+      let last = Date.now();
+      const tick = setInterval(function() {
+        const now = Date.now();
+        // 每次最多加 2 秒：手機鎖屏時計時器會停，醒來那一下不能整段算進去
+        if (document.visibilityState === 'visible') shown += Math.min(now - last, 2000);
+        last = now;
+        if (shown < VIEW_MIN_MS) return;
+        clearInterval(tick);
+        callApi({ action: 'view', token: INITIAL_TOKEN, pin: pin }, function(res) {
+          if (res && res.ok) { try { localStorage.setItem(key, '1'); } catch (e) {} }
+        }, function() {});
+      }, 1000);
+    }
+
+    function applyAppData(res) {
+      const prevCode = (appData && appData.topics && appData.topics[selectedTopicIdx]) ? appData.topics[selectedTopicIdx].code : null;
+      appData = res;
+      // 退件後已經重傳的，不再叫老師補拍，改列「總部處理中」
+      res.rechecks = (res.rejections || []).filter(x => x.uploadedAt);
+      res.rejections = (res.rejections || []).filter(x => !x.uploadedAt);
+      if (prevCode && appData.topics) {
+        const idx = appData.topics.findIndex(t => t.code === prevCode);
+        selectedTopicIdx = idx >= 0 ? idx : 0;
+      } else {
+        selectedTopicIdx = 0;
+      }
+      const regText = res.branchRegion ? `（${res.branchRegion}）` : '';
+      document.getElementById('branchBadge').textContent = showBranch(res.branchName) + regText;
+      document.getElementById('bottomNav').style.display = 'grid';
+      document.getElementById('refreshBtn').style.display = 'inline-block';
+      const dot = document.getElementById('tasksDot');
+      if (dot) {
+        const rejCount = (res.rejections || []).length;
+        if (rejCount > 0) {
+          dot.textContent = rejCount > 9 ? '9+' : String(rejCount);
+          dot.style.display = 'inline-flex';
+        } else {
+          dot.style.display = 'none';
+        }
+      }
+      if (res.message) toastMsg = { ok: true, text: res.message };
+      render();
+    }
+
+    function handleClaim(topicCode) {
+      if (busyAction) return;
+      const pin = sessionStorage.getItem('pin_' + INITIAL_TOKEN);
+      if (!pin) return renderPinGate('');
+      busyAction = true;
+      toastMsg = null;
+      render();
+      callApi({ action: 'claim', token: INITIAL_TOKEN, pin: pin, topicCode: topicCode }, function(res) {
+        busyAction = false;
+        if (!res || !res.ok) {
+          toastMsg = { ok: false, text: (res && res.error) || '認領失敗' };
+          refreshDataSilent(pin);
+          return;
+        }
+        applyAppData(res);
+      }, function(msg) {
+        busyAction = false;
+        toastMsg = { ok: false, text: '連線失敗：' + msg };
+        render();
+      });
+    }
+
+    function handleRelease(topicCode) {
+      if (busyAction) return;
+      if (!confirm('確定放棄認領「' + topicCode + '」並釋放本區名額嗎？')) return;
+      const pin = sessionStorage.getItem('pin_' + INITIAL_TOKEN);
+      if (!pin) return renderPinGate('');
+      busyAction = true;
+      toastMsg = null;
+      render();
+      callApi({ action: 'release', token: INITIAL_TOKEN, pin: pin, topicCode: topicCode }, function(res) {
+        busyAction = false;
+        if (!res || !res.ok) {
+          toastMsg = { ok: false, text: (res && res.error) || '取消認領失敗' };
+          render();
+          return;
+        }
+        applyAppData(res);
+      }, function(msg) {
+        busyAction = false;
+        toastMsg = { ok: false, text: '連線失敗：' + msg };
+        render();
+      });
+    }
+
+    function refreshDataSilent(pin) {
+      callApi({ action: 'load', token: INITIAL_TOKEN, pin: pin }, function(res) {
+        if (res && res.ok) applyAppData(res);
+        else render();
+      }, function() { render(); });
+    }
+
+    function openTopicTab(topicCode, tab) {
+      if (appData && appData.topics) {
+        const idx = appData.topics.findIndex(t => t.code === topicCode);
+        if (idx >= 0) selectedTopicIdx = idx;
+      }
+      switchTab(tab);
+    }
+
+    function switchTab(tab) {
+      if (tab !== currentTab) { findText = ''; findMsg = ''; }
+      currentTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      render();
+    }
+
+    let actionHtml = '';   // 目前這一頁固定在下方的按鈕
+    const actionBar = (line, badge, buttons) => { actionHtml = `<div class="ab-line"><span>${line}</span>${badge}</div><div class="btn-row">${buttons}</div>`; };
+    function render() {
+      if (!appData) return;
+      const el = document.getElementById('mainContent');
+      let banner = '';
+      if (toastMsg) {
+        banner = `
+          <div class="toast-banner ${toastMsg.ok ? 'toast-ok' : 'toast-err'}">
+            <span>${esc(toastMsg.text)}</span>
+            <button style="background:none;border:none;font-weight:700;cursor:pointer;color:inherit;" onclick="toastMsg=null;render();">✕</button>
+          </div>`;
+      }
+      actionHtml = '';
+      if (currentTab === 'download') el.innerHTML = banner + renderDownload();
+      else if (currentTab === 'tasks') el.innerHTML = banner + renderTasks();
+      else if (currentTab === 'script') el.innerHTML = banner + renderScript();
+      else if (currentTab === 'guide') el.innerHTML = banner + renderGuide();
+      else el.innerHTML = banner + renderUpload();
+      const bar = document.getElementById('actionBar');
+      bar.innerHTML = actionHtml;
+      const navH = document.getElementById('bottomNav').offsetHeight;
+      document.documentElement.style.setProperty('--nav-h', navH + 'px');
+      el.style.paddingBottom = (navH + bar.offsetHeight + 24) / (FONT_STEPS[fontStep][0]) + 'px';
+      setupWheels();
+    }
+
+    // 2026-12-18 主題滾輪（使用者指定）：固定高度的框裡上下滑，自動停在正中間＝選中；上下半透明灰、中間清楚。
+    // 狀態（認領、額滿、名額）和按鈕在框外正下方（renderScript／renderUpload 原本的狀態區）。
+    function topicChips(item) {
+      const c = [];
+      const lv = levelChip(item.code);
+      if (lv) c.push(lv);
+      if (item.isNew) c.push('<span class="tc-chip new">🆕 新</span>');
+      if (item.assigned) c.push('<span class="tc-chip pri">總部指定</span>');
+      if (isRejected(item)) c.push('<span class="tc-chip bad">⚠️ 需補拍</span>');
+      else if (item.assigned) { if (isSubmitted(item)) c.push('<span class="tc-chip ok">✔ 已交件</span>'); }
+      else if (item.myClaim) c.push(item.myClaim.status === '已交件' ? '<span class="tc-chip ok">✔ 已交件</span>' : '<span class="tc-chip ok">✔ 已認領</span>');
+      else if (item.regionQuota === 0) c.push('<span class="tc-chip">不限名額</span>');
+      else if (item.regionRemaining > 0) c.push(`<span class="tc-chip">剩 ${item.regionRemaining}/${item.regionQuota}</span>`);
+      else c.push('<span class="tc-chip bad">⛔ 額滿</span>');
+      return c.join('');
+    }
+    function renderTopicPicker(only) {
+      // only：要列出的主題索引（上傳影片頁只列可上傳的＝已認領或總部指定）；沒給＝全部
+      const idxs = only || appData.topics.map((_, i) => i);
+      const cur = idxs.includes(selectedTopicIdx) ? selectedTopicIdx : idxs[0];
+      const pos = idxs.indexOf(cur);
+      const rows = idxs.map(i => [appData.topics[i], i]).map(([it, i]) => `
+        <div class="wheel-row ${i === cur ? 'on' : ''}" data-i="${i}" onclick="wheelGo(this.parentElement, ${i}, true)">
+          <div class="wheel-title">${tid(it.code)}${esc(it.title || it.code)}</div>
+          <div class="wheel-chips">${topicChips(it)}</div>
+        </div>`).join('');
+      return `<div class="wheel-wrap" style="margin-top:0;">
+          <div class="wheel" data-wheel="1">${rows}</div>
+          <div class="wheel-band"></div><div class="wheel-fade top"></div><div class="wheel-fade bottom"></div>
+        </div>
+        <div class="wheel-hint">上下滑動選腳本 · 第 ${pos + 1}／${idxs.length} 支</div>${finder(idxs)}`;
+    }
+    function wheelGo(w, i, smooth) {
+      const r = w.querySelector(`.wheel-row[data-i="${i}"]`);
+      if (r) w.scrollTo({ top: r.offsetTop - (w.clientHeight - r.offsetHeight) / 2, behavior: smooth ? 'smooth' : 'auto' });
+    }
+    function setupWheels() {
+      document.querySelectorAll('[data-wheel]').forEach(w => {
+        wheelGo(w, selectedTopicIdx, false);
+        let timer = null;
+        w.addEventListener('scroll', () => {
+          const mid = w.scrollTop + w.clientHeight / 2;
+          let best = 0, bd = 1e9;
+          w.querySelectorAll('.wheel-row').forEach(r => {
+            const d = Math.abs(r.offsetTop + r.offsetHeight / 2 - mid);
+            if (d < bd) { bd = d; best = Number(r.dataset.i); }
+          });
+          w.querySelectorAll('.wheel-row').forEach(r => r.classList.toggle('on', Number(r.dataset.i) === best));
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            if (best !== selectedTopicIdx) { selectedTopicIdx = best; render(); }  // 停下來才換下方狀態與腳本
+          }, 180);
+        }, { passive: true });
+      });
+    }
+
+    // 2026-12-18 字級（老花）：標準／大／特大，每支手機記住；放大主要內容區
+    const FONT_STEPS = [[1, '標準'], [1.2, '大'], [1.4, '特大']];
+    let fontStep = Number(localStorage.getItem('p01FontStep') || 0) % FONT_STEPS.length;
+    function applyFont() {
+      const [z, name] = FONT_STEPS[fontStep];
+      document.getElementById('mainContent').style.zoom = z;
+      const b = document.getElementById('fontBtn');
+      if (b) b.textContent = '字級：' + name;
+    }
+    function cycleFont() { fontStep = (fontStep + 1) % FONT_STEPS.length; localStorage.setItem('p01FontStep', fontStep); applyFont(); render(); }
+    applyFont();
+
+    // 2026-12-29 總部指定的腳本沒有認領紀錄，改看本校送審清單（用文案標題對應腳本）判斷有沒有交過；初檢退件的不算交件
+    let capIndex = {};
+    const normTitle = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    const isRejected = item => (appData.rejections || []).some(r => r.topicCode === item.code);
+    function isSubmitted(item) {
+      if (isRejected(item)) return false;
+      if (item.myClaim && item.myClaim.status === '已交件') return true;
+      const names = [item.code, item.title, capIndex[item.code]].filter(Boolean).map(normTitle);
+      return (appData.submissions || []).some(s => names.includes(normTitle(s.title)));
+    }
+
+    function topicOptionLabel(item) {
+      let tag = '';
+      if (item.assigned) tag = ' · 總部指定' + (isSubmitted(item) ? ' · ✔已交件' : '');
+      else if (item.myClaim) tag = item.myClaim.status === '已交件' ? ' · ✔已交件' : ' · ✔已認領';
+      else if (item.regionQuota === 0) tag = ' · 不限名額';
+      else if (item.regionRemaining > 0) tag = ` · ${appData.branchRegion}剩 ${item.regionRemaining}/${item.regionQuota}`;
+      else tag = ` · ⛔${appData.branchRegion}已額滿`;
+      return `${item.isNew ? '🆕 ' : ''}${idIndex[item.code] || '[' + item.code + ']'} ${item.title}${tag}`;
+    }
+
+    // 2026-12-30 重做：照「你現在要做什麼」分組，每組一個顏色、一句說明；沒有的組不顯示
+    function renderTasks() {
+      const titleOf = code => (appData.topics.find(x => x.code === code) || {}).title || code;
+      const group = (cls, title, desc, items) => items.length ? `<section class="grp ${cls}"><header><h2><span>${title}</span><span>${items.length} 支</span></h2><p>${desc}</p></header>${items.join('')}</section>` : '';
+      const item = (code, title, body, btn) => `<article><h3>${code ? tid(code) : ''}${esc(title)}</h3>${body}${btn ? `<div class="btn-row">${btn}</div>` : ''}</article>`;
+      const rejected = new Set((appData.rejections || []).map(x => x.topicCode));
+
+      const redo = (appData.rejections || []).map(x => {
+        const why = [['出鏡', x.face], ['晃動', x.shake], ['光線', x.light], ['收音', x.audio]].filter(k => !k[1].includes('通過')).map(k => k[0] + '：' + k[1]);
+        return item(x.topicCode, titleOf(x.topicCode), `${why.length ? `<div class="why"><b>要改的地方</b><br>${why.map(w => '・' + esc(w)).join('<br>')}</div>` : ''}${x.missingLines.length ? `<div class="why"><b>這幾句沒錄到，補錄就好</b><br>${x.missingLines.map(l => '・' + esc(l)).join('<br>')}</div>` : ''}`,
+          `<button class="btn btn-primary" onclick="openTopicTab('${esc(x.topicCode)}','upload')">補拍好了，去上傳</button>`);
+      });
+      const mine = (appData.myClaims || []).filter(c => c.status === '認領中' && !rejected.has(c.topicCode));
+      const todo = mine.filter(c => !c.uploadedAt && !(appData.rechecks || []).some(x => x.topicCode === c.topicCode)).map(c => item(c.topicCode, c.topicTitle, `<p>請在 <b>${esc((c.expiresAt || '').slice(0, 10))}</b> 前上傳，過期會讓給其他分校。</p>`,
+        `<button class="btn btn-outline" onclick="openTopicTab('${esc(c.topicCode)}','script')">看腳本</button><button class="btn btn-primary" onclick="openTopicTab('${esc(c.topicCode)}','upload')">去上傳</button>`));
+      const subs = appData.submissions || [];
+      const again = new Set((appData.rechecks || []).map(x => x.topicCode));
+      const shown = new Set(subs.map(x => x.topicCode));
+      const cutting = (appData.myClaims || []).filter(c => c.status === '已交件' && !rejected.has(c.topicCode) && !again.has(c.topicCode) && subs.every(x => x.topicCode) && !shown.has(c.topicCode));
+      const wait = (appData.rechecks || []).map(x => item(x.topicCode, titleOf(x.topicCode), `<p>補拍的影片收到了，總部正在檢查。</p>`))
+        .concat(cutting.map(c => item(c.topicCode, c.topicTitle, `<p>影片通過檢查，總部正在剪接。</p>`)))
+        .concat(mine.filter(c => c.uploadedAt && !again.has(c.topicCode)).map(c => item(c.topicCode, c.topicTitle, `<p>影片收到了，總部正在檢查。</p>`)))
+        .concat(subs.filter(x => !isApproved(x)).map(x => item('', x.title, `<p>${x.status.includes('待') ? '影片剪好了，等總部審核。' : '總部正在修改。'}</p>${x.feedback ? `<p>總部意見：${esc(x.feedback)}</p>` : ''}`)));
+      const ok = subs.filter(isApproved).map(x => item('', x.title, '', `<button class="btn btn-primary" onclick="switchTab('download')">去下載</button>`));
+
+      const html = group('g-red', '要補拍', '這幾支沒過檢查，請照說明補拍再上傳。', redo)
+        + group('g-todo', '等你拍', '已經認領，還沒上傳影片。', todo)
+        + group('g-wait', '總部處理中', '你不用做任何事，有結果會顯示在這一頁。', wait)
+        + group('g-ok', '完成，可以下載', '總部核准了，可以拿去發文。', ok);
+      const need = redo.length + todo.length;
+      return pageHead('目前進度', html ? (need ? `有 ${need} 支等你處理。` : '目前沒有要你處理的事。') : '還沒有任何影片')
+        + (html || `<div class="card"><div class="say">先選一支腳本認領，之後的進度都會出現在這裡。</div><button class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="switchTab('script')">去選腳本</button></div>`);
+    }
+
+    const isApproved = s => ['核准', '通過', '發布'].some(x => s.status.includes(x));
+    // 2026-12-30 下載區：核准的成片、封面、貼文文案放一起
+    function renderDownload() {
+      const list = (appData.submissions || []).filter(s => isApproved(s) && s.driveUrl);
+      const waiting = (appData.submissions || []).filter(s => s.status.includes('待')).length;
+      if (!list.length) return `${pageHead('下載成品', '還沒有可以下載的影片')}<div class="card"><div class="say">${waiting ? `有 ${waiting} 支正在等總部審核，核准後會出現在這裡。` : '影片上傳、剪好、總部核准後，會出現在這裡。'}</div><button class="btn btn-outline" style="margin-top:12px; width:100%;" onclick="switchTab('tasks')">看目前進度</button></div>`;
+      const tip = /iPhone|iPad/.test(navigator.userAgent || '') ? '<div class="helper-box muted-box" style="margin:0 0 12px;">iPhone 下載後在「檔案」App 的「下載項目」；打開影片按分享 → 儲存影片，就會進相簿。</div>' : '';
+      return pageHead('下載成品', `有 ${list.length} 支可以下載。影片和貼文文案都在這裡。`) + tip + list.map((s, i) => {
+        const id = (s.driveUrl.match(/\/d\/([\w-]+)/) || s.driveUrl.match(/[?&]id=([\w-]+)/) || [])[1];
+        const thumb = s.coverUrl || (id ? `https://drive.google.com/thumbnail?id=${id}&sz=w400` : '');
+        const file = id ? `https://drive.google.com/uc?export=download&id=${id}` : s.driveUrl;
+        return `<div class="card card-done">
+          <div class="dl-card">
+            ${thumb ? `<img class="dl-thumb" src="${esc(thumb)}" alt="封面" onerror="this.style.display='none'" />` : ''}
+            <div style="flex:1; min-width:0;"><b style="font-size:15px; line-height:1.4;">${esc(s.title)}</b>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">${esc(s.duration)} · ${esc(s.updatedAt)}</div>
+              <div class="btn-row" style="flex-direction:column;">
+                <a class="btn btn-primary" href="${esc(file)}" target="_blank" rel="noopener">⬇ 下載影片</a>
+                <a class="btn btn-outline" href="${esc(s.driveUrl)}" target="_blank" rel="noopener">線上看</a>
+              </div></div>
+          </div>
+          ${s.caption ? `<div class="cap-box" id="cap${i}">${esc(s.caption)}</div><div class="btn-row"><button class="btn btn-soft" onclick="copyText(document.getElementById('cap${i}').textContent, this)">📋 複製貼文文案</button>${s.coverUrl ? `<a class="btn btn-outline" href="${esc(s.coverUrl)}" target="_blank" rel="noopener">🖼 封面圖</a>` : ''}</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+    function copyText(text, btn) {
+      const old = btn.textContent, done = ok => { btn.textContent = ok ? '✔ 已複製' : '複製失敗，請長按文字複製'; setTimeout(() => { btn.textContent = old; }, 2000); };
+      const byHand = () => { const a = document.createElement('textarea'); a.value = text; a.style.cssText = 'position:fixed;opacity:0;'; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); done(ok); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => done(true), byHand); else byHand();
+    }
+
+    const pageHead = (t, d) => `<div class="page-head"><h1>${t}</h1>${d ? `<p>${d}</p>` : ''}</div>`;
+    const stepHead = (n, t, done) => `<div class="step-head${done ? ' done' : ''}"><i>${done ? '✓' : n}</i><span>${t}</span></div>`;
+
+    function renderScript() {
+      if (appData.topics.length === 0) {
+        return `<div class="card">目前還沒有開放的腳本，請聯絡總部。</div>`;
+      }
+      const t = appData.topics[selectedTopicIdx] || appData.topics[0];
+      const opts = appData.topics.map((item, i) =>
+        `<option value="${i}" ${i === selectedTopicIdx ? 'selected' : ''}>${esc(topicOptionLabel(item))}</option>`
+      ).join('');
+      const reg = esc(appData.branchRegion || '本區');
+      const expDays = appData.expireDays || 7;
+
+      const title = `<b>${tid(t.code)}</b>`;
+      const prompterBtn = (txt, cls) => `<button class="btn ${cls}" onclick="openPrompter()">${txt}</button>`;
+      const uploadBtn = `<button class="btn btn-primary" onclick="switchTab('upload')">去上傳影片</button>`;
+      let release = '';
+      if (t.assigned) {
+        const sent = isSubmitted(t);
+        actionBar(title + (sent ? '總部指定，已完成交件' : '總部指定本校拍攝'), `<span class="badge ${sent ? 'badge-success' : 'badge-primary'}">${sent ? '✔ 已交件' : '總部指定'}</span>`, prompterBtn('📺 大字提詞機', 'btn-outline') + uploadBtn);
+      } else if (t.myClaim) {
+        const isDone = t.myClaim.status === '已交件';
+        const dl = t.myClaim.expiresAt ? t.myClaim.expiresAt.slice(0, 10) : '';
+        actionBar(title + (isDone ? '本校已完成交件' : `保留至 ${esc(dl)}`), `<span class="badge ${isDone ? 'badge-success' : 'badge-primary'}">${isDone ? '✔ 已交件' : '✔ 已認領'}</span>`, prompterBtn('📺 大字提詞機', 'btn-outline') + uploadBtn);
+        if (!isDone) release = `<div style="margin-top:8px; text-align:right;"><button class="btn btn-ghost-danger" ${busyAction ? 'disabled' : ''} onclick="handleRelease('${esc(t.code)}')">放棄認領（釋放名額）</button></div>`;
+      } else if (t.canClaim) {
+        actionBar(title + (t.regionQuota === 0 ? `${reg}區：不限名額` : `${reg}區剩 <b>${t.regionRemaining}/${t.regionQuota}</b> 個名額`), '<span class="badge badge-success">可認領</span>',
+          `<button class="btn btn-primary" style="flex:2;" ${busyAction ? 'disabled' : ''} onclick="handleClaim('${esc(t.code)}')">${busyAction ? '處理中...' : `🙋 認領（保留 ${expDays} 天）`}</button>` + prompterBtn('📺 提詞', 'btn-outline'));
+      } else {
+        actionBar(title + `${reg}區已有 ${t.regionClaimed}/${t.regionQuota} 家認領`, '<span class="badge badge-danger">⛔ 本區額滿</span>', '<button class="btn btn-outline" disabled>名額已滿</button>' + prompterBtn('📺 僅預覽腳本', 'btn-outline'));
+      }
+
+      const shotKeys = (shotIndex && shotIndex[t.code]) || [];
+      const segs = t.segments.map((s, i) => {
+        const k = shotKeys[i];
+        const img = k ? `<img class="shot-thumb" src="shots/${encodeURIComponent(k)}.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='shots/${encodeURIComponent(k)}.png'}" alt="構圖示意" onclick="openShot('${encodeURIComponent(k)}')" />` : '';
+        return `
+        <div class="script-segment" style="${img ? 'display:flex; gap:10px; align-items:flex-start;' : ''}">
+          ${img}
+          <div style="flex:1; min-width:0;">
+          <div style="font-size:11px; font-weight:700; color:var(--text-muted); margin-bottom:4px;">
+            ${esc(s.label)}
+            ${s.card ? `<span class="card-tag">字卡：${esc(s.card)}</span>` : ''}
+          </div>
+          <div style="font-size:15px; line-height:1.6;">${esc(s.text)}</div>
+          ${DEMO_KEYS.includes(k) ? `<button class="demo-btn" onclick="openDemo('${k}')">▶ 看示範</button>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+
+      return `
+        ${pageHead('選一支腳本', '上下滑動挑一支，再按下方的「認領」。')}
+        <div class="card">
+          ${renderTopicPicker()}
+          ${release}
+        </div>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:10px; gap:8px;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <b style="font-size:19px; font-weight:900;">腳本內容</b>${tid(t.code)}
+              ${t.isNew ? '<span class="badge badge-new">NEW</span>' : ''}
+            </div>
+            <span class="badge badge-neutral">${t.publishedAt ? `上架 ${esc(t.publishedAt)} · ` : ''}預估 ${esc(t.estSeconds)} 秒</span>
+          </div>
+          ${segs}
+        </div>
+      `;
+    }
+
+
+    // 2026-12-18 拍攝須知（使用者決定加在分校端網頁）。數字和總部審片規則一致：
+    // IG 遮擋區＝通用審片 D2（上 6%、下 12.5%、左右 5%、右下按鈕區右 15%×下 35%）；
+    // 畫面上方約 30% 放主題標題，字幕和單字標籤在胸口（P01 分校片版面 branchLayout=family）。
+    function guidePhone(kind) {
+      // 1080×1920 縮成 108×192；kind: ok／close
+      const ok = kind === 'ok';
+      const headCy = ok ? 78 : 60, headR = ok ? 14 : 22;
+      const shoulderY = headCy + headR + (ok ? 6 : 8), sw = ok ? 34 : 50;
+      const body = `M${54 - sw} 192 Q${54 - sw} ${shoulderY} 54 ${shoulderY} Q${54 + sw} ${shoulderY} ${54 + sw} 192 Z`;
+      return `<svg viewBox="0 0 108 192" xmlns="http://www.w3.org/2000/svg">
+        <rect width="108" height="192" fill="#34c759"/>
+        <rect x="0" y="0" width="108" height="58" fill="#ffffff" opacity="0.28"/>
+        <rect x="22" y="24" width="64" height="12" rx="3" fill="#E8576F"/>
+        <rect x="18" y="39" width="72" height="4" rx="2" fill="#ffffff"/>
+        <path d="${body}" fill="#e5e7eb"/>
+        <circle cx="54" cy="${headCy}" r="${headR}" fill="#f2c9a0"/>
+        <rect x="30" y="${ok ? 124 : 130}" width="48" height="10" rx="2" fill="#111" opacity="0.75"/>
+        <line x1="0" y1="58" x2="108" y2="58" stroke="#fff" stroke-dasharray="3 2" stroke-width="0.8"/>
+        <text x="104" y="54" font-size="6" fill="#fff" text-anchor="end">標題區</text>
+      </svg>`;
+    }
+    function guideSafe() {
+      return `<svg viewBox="0 0 216 384" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+        <rect width="216" height="384" fill="#34c759"/>
+        <rect x="0" y="0" width="216" height="23" fill="#ef4444" opacity="0.85"/>
+        <rect x="0" y="336" width="216" height="48" fill="#ef4444" opacity="0.85"/>
+        <rect x="0" y="23" width="11" height="313" fill="#ef4444" opacity="0.6"/>
+        <rect x="205" y="23" width="11" height="313" fill="#ef4444" opacity="0.6"/>
+        <rect x="184" y="250" width="32" height="86" fill="#ef4444" opacity="0.85"/>
+        <rect x="11" y="23" width="194" height="313" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="5 3"/>
+        <rect x="40" y="45" width="136" height="22" rx="5" fill="#E8576F"/>
+        <text x="108" y="60" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">主題標題</text>
+        <text x="108" y="80" font-size="8" fill="#fff" text-anchor="middle">Word A | Word B | Word C</text>
+        <path d="M58 336 Q58 186 108 186 Q158 186 158 336 Z" fill="#e5e7eb"/>
+        <circle cx="108" cy="150" r="26" fill="#f2c9a0"/>
+        <rect x="76" y="212" width="64" height="15" rx="4" fill="#E8576F"/>
+        <text x="108" y="223" font-size="9" fill="#fff" text-anchor="middle" font-weight="700">單字標籤</text>
+        <rect x="50" y="231" width="116" height="16" rx="3" fill="#111" opacity="0.75"/>
+        <text x="108" y="243" font-size="9" fill="#fff" text-anchor="middle">字幕在胸口</text>
+        <text x="108" y="15" font-size="9" fill="#fff" text-anchor="middle" font-weight="700">上方 6%：帳號名稱</text>
+        <text x="108" y="356" font-size="9" fill="#fff" text-anchor="middle" font-weight="700">下方：貼文文字、音樂</text>
+        <text x="108" y="373" font-size="9" fill="#fff" text-anchor="middle" font-weight="700">右下直條：按讚、留言、分享</text>
+      </svg>`;
+    }
+    // 內容只寫一份，三種外觀共用。k＝重點，d＝說明，no＝不要做的事
+    const GUIDE = [
+      { id:'set', icon:'📱', t:'拍攝設定', chips:[['9:16','手機直拍'],['1x','後鏡頭主鏡頭'],['4K','一定要']], items:[
+        { k:'手機直拍，用後鏡頭 1x', no:'不要用廣角 0.5x、不要用自拍鏡頭' },
+        { k:'一定要 4K', d:'1080p 放大後會糊。<br>iPhone：設定 → 相機 → 錄影 → 4K<br>Android：相機的錄影設定選 UHD／4K' },
+        { k:'30 或 60fps 都可以，教室暗選 30fps', d:'60fps 光線不夠容易暗、雜訊多，檔案也大一倍。' },
+        { k:'有寫「景別與運鏡」才運鏡', d:'手持也可以，動作穩一點。<b>沒寫的地方手機固定拍</b>（腳架，或靠在書架、疊高的書上），鏡頭和眼睛同高。' },
+        { k:'人物保持在 IG 安全框內' },
+        { k:'開錄前擦一下鏡頭' } ]},
+      { id:'pos', icon:'🧍', t:'站位與構圖', top:'最重要', items:[
+        { k:'單人離鏡頭約 70～105 公分', d:'拍到腰部或大腿以上。<b>兩人一起拍約 150 公分</b>。' },
+        { k:'頭頂上方留約三分之一空白', d:'影片上方要放主題標題，人太近、頭太高，標題就會壓到臉。' },
+        { k:'人站在畫面正中間', d:'拿道具時放在胸口高度、在畫面內。', no:'道具不要擋到臉' } ], figs:1 },
+      { id:'safe', icon:'📐', t:'IG 安全範圍', items:[
+        { k:'道具、手勢、白板都放在白色虛線框裡', d:'紅色區域會被 IG 的帳號名稱、貼文文字、按讚留言按鈕蓋住。', no:'尤其不要放在右下角' } ], safe:1 },
+      { id:'env', icon:'🎙️', t:'收音與環境', items:[
+        { k:'選安靜的房間', d:'關冷氣、電扇；有領夾式麥克風最好。' },
+        { k:'光從正前方來', d:'臉要亮、看得清楚。', no:'不要背對窗戶' },
+        { k:'綠幕拉平、沒有皺摺', no:'衣服不要穿綠色' },
+        { k:'可以的話，到和主題有關的真實地方拍', d:'講文具就坐在書桌前、講家具就站到真的家具旁、講食物就到餐桌或廚房，<b>有實物就拿起來比</b>。觀眾看到真的東西比較容易記住，也比綠幕更吸引人。' } ]},
+      { id:'act', icon:'🎬', t:'開始與結束', items:[
+        { k:'按下錄影後停 1 秒再開口，講完停 1 秒再按停止' },
+        { k:'講錯沒關係，從那一句重講', d:'停一下再重講就好，總部會剪掉講錯的部分。' },
+        { k:'照腳本講，看提詞機就好', d:'口氣自然、有精神。' } ]},
+    ];
+    function renderGuide() {
+      return `<div class="gd gd-c">` + GUIDE.map(s => `
+        <section class="gs gs-${s.id}">
+          <div class="gh"><span class="gi">${s.icon}</span><span>${s.t}</span>${s.top ? `<em>${s.top}</em>` : ''}</div>
+          ${s.chips ? `<div class="gc">${s.chips.map(c => `<div><b>${c[0]}</b><span>${c[1]}</span></div>`).join('')}</div>` : ''}
+          <ul>${s.items.map(i => `<li><div class="gk">${i.k.replace(/，/g, '，|').split('|').map(x => `<span>${x}</span>`).join('')}</div>${i.d ? `<div class="gt">${i.d}</div>` : ''}${i.no ? `<div class="gn">✕ ${i.no}</div>` : ''}</li>`).join('')}</ul>
+          ${s.figs ? `<div class="gf"><div class="ok">${guidePhone('ok')}<b>✅ 這樣拍</b>頭上留空白，標題放得下</div><div class="bad">${guidePhone('close')}<b>❌ 太近</b>頭頂貼近上緣，標題會壓到臉</div></div>` : ''}
+          ${s.safe ? `<div class="gsafe">${guideSafe()}</div>` : ''}
+        </section>`).join('') + `</div><button class="btn btn-primary" style="width:100%;" onclick="switchTab('script')">看完了，去選腳本 →</button>`;
+    }
+
+    // 2026-12-18 構圖示意圖：scripts/shot_diagrams.py 產生 shots/*.png 和 shots/topics.json（{主題代碼: [每句的圖名]}）
+    let shotIndex = null;
+    fetch('shots/topics.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null)
+      .then(j => { shotIndex = j; if (appData) render(); }).catch(() => {});
+    // 2026-12-18 拍攝難易度（shot_diagrams.py 依人數與運鏡自動判斷）：1 入門、2 進階、3 挑戰
+    let levelIndex = {};
+    fetch('shots/levels.json?v=' + Date.now()).then(r => r.ok ? r.json() : {})
+      .then(j => { levelIndex = j || {}; if (appData) render(); }).catch(() => {});
+    // 2026-12-29 腳本編號（使用者選定）：難易度 2 個英文字＋4 位數（EA0009），scripts/script_numbers.py 產生 shots/ids.json。
+    // 只給人看和搜尋用；認領、表單、雲端資料夾仍用主題代碼。讀不到編號檔時照舊顯示主題代碼。
+    let idIndex = {};
+    fetch('shots/ids.json?v=' + Date.now()).then(r => r.ok ? r.json() : {})
+      .then(j => { idIndex = j || {}; if (appData) render(); }).catch(() => {});
+    fetch('shots/captions.json?v=' + Date.now()).then(r => r.ok ? r.json() : {})
+      .then(j => { capIndex = j || {}; if (appData) render(); }).catch(() => {});
+    function tid(code, fallback) {
+      return idIndex[code] ? `<span class="tid">${esc(idIndex[code])}</span>` : (fallback ? `[${esc(code)}] ` : '');
+    }
+    // 找腳本：數字不重複，所以 EA0009、0009、9、T09 都找得到同一支；其他文字比對標題
+    let findText = '', findMsg = '';
+    function finder(idxs) {
+      return `<form class="find-row" onsubmit="findTopic(this, '${idxs.join(',')}'); return false;">
+          <input type="search" enterkeyhint="search" autocomplete="off" aria-label="輸入編號或標題找腳本" placeholder="輸入編號找腳本，例：0009" value="${esc(findText)}" />
+          <button type="submit">找</button>
+        </form>${findMsg ? `<div class="find-msg" role="status">${esc(findMsg)}</div>` : ''}`;
+    }
+    function findTopic(form, list) {
+      findText = form.querySelector('input').value.trim();
+      findMsg = '';
+      if (!findText) { render(); return; }
+      const idxs = list.split(',').map(Number);
+      const m = findText.match(/^[A-Za-z]{0,3}\s*0*(\d{1,4})$/);
+      const q = findText.toLowerCase();
+      const hit = (t) => m ? Number((idIndex[t.code] || '').slice(2)) === Number(m[1]) : (t.title + ' ' + t.code).toLowerCase().includes(q);
+      const i = idxs.find(k => hit(appData.topics[k]));
+      if (i !== undefined) selectedTopicIdx = i;
+      else if (appData.topics.some(hit)) findMsg = '這支還沒認領，請先到「選腳本」認領，才能上傳。';
+      else findMsg = '找不到「' + findText + '」，請確認編號，或看看是不是還沒開放給貴分校。';
+      render();
+    }
+    const LEVEL_TEXT = { 1: '入門', 2: '進階', 3: '挑戰' };
+    function levelChip(code) {
+      const lv = levelIndex[code];
+      if (!lv) return '';
+      return `<span class="tc-chip lv lv${lv}">${'★'.repeat(lv)}${'☆'.repeat(3 - lv)} ${LEVEL_TEXT[lv]}</span>`;
+    }
+    // 2026-12-29 運鏡示範短片（3D 假人）：shots/demo/<構圖圖名>.mp4，只有這 5 種運鏡有
+    const DEMO_KEYS = ['1_push_waist_chest', '1_pull_chest_waist', '2_pan_other', '2_pan_back', '2_push'];
+    function openDemo(k) {
+      const v = document.getElementById('demoVideo');
+      v.src = 'shots/demo/' + k + '.mp4';
+      document.getElementById('demoOverlay').style.display = 'flex';
+      const p = v.play(); if (p) p.catch(() => {});   // 手機擋自動播放時，按播放鍵就好
+    }
+    function closeDemo() {
+      const v = document.getElementById('demoVideo');
+      v.pause(); v.removeAttribute('src'); v.load();
+      document.getElementById('demoOverlay').style.display = 'none';
+    }
+    function openShot(k) {
+      const o = document.getElementById('shotOverlay');
+      // 2026-12-21 構圖改照片版（scripts/shot_photo_diagrams.py 出 jpg）；沒有照片版的種類退回 shot_diagrams.py 的 png
+      const ov = document.getElementById('shotOverlayImg');
+      ov.onerror = function () { if (!ov.dataset.f) { ov.dataset.f = 1; ov.src = 'shots/' + k + '.png'; } };
+      ov.dataset.f = '';
+      ov.src = 'shots/' + k + '.jpg';
+      o.style.display = 'flex';
+    }
+
+    // 2026-12-29 上傳前先檢查影片（使用者決定：不是 4K、橫拍就擋下；手機讀不到的放行，由總部初檢）。
+    // 只在手機裡讀影片的寬高，不上傳。總部初檢照樣要做。
+    const MIN_LONG = 3840, MIN_SHORT = 2160, CHECK_TIMEOUT = 15000;
+    function readVideoSize(file) {
+      return new Promise(resolve => {
+        const v = document.createElement('video');
+        const url = URL.createObjectURL(file);
+        let timer = null, done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          const size = { w: v.videoWidth || 0, h: v.videoHeight || 0 };
+          v.onloadedmetadata = v.onerror = null;
+          v.removeAttribute('src');
+          v.load();
+          URL.revokeObjectURL(url);
+          resolve(size);
+        };
+        timer = setTimeout(finish, CHECK_TIMEOUT);
+        v.preload = 'metadata';
+        v.muted = true;
+        v.playsInline = true;
+        v.onloadedmetadata = finish;
+        v.onerror = finish;
+        v.src = url;
+        v.load();
+      });
+    }
+
+    function judgeVideo(w, h) {
+      if (!w || !h) return { kind: 'unknown', text: '手機讀不到這支的畫質，可以照常上傳，由總部檢查。' };
+      const bad = [];
+      if (w >= h) bad.push('這支是橫的，請把手機拿直的重拍');
+      if (Math.max(w, h) < MIN_LONG || Math.min(w, h) < MIN_SHORT) bad.push('這支不是 4K（' + w + '×' + h + '），請改成 4K 重拍');
+      return bad.length ? { kind: 'bad', text: bad.join('；') + '。' } : { kind: 'ok', text: '直拍、4K，可以上傳。' };
+    }
+
+    // 2026-12-30 使用者：同一支影片要選兩次、第二次還跳到 Google 表單，太混亂 → 改成只選一次，檢查和上傳都在這一頁。
+    // 影片由手機直接傳進總部雲端硬碟（後端只發上傳通行證），不用登入 Google。中斷會從斷掉的地方接著傳。
+    let up = {};         // 腳本代碼 → { phase: checking｜ready｜bad｜sending｜error｜done, files:[{file,name,kind,text,sent,done}], type }
+    let sending = false;
+    let pickCode = '';
+    const TYPE_FIRST = '第一次上傳', TYPE_ADD = '補傳漏掉的段落（和之前傳的一起用）', TYPE_REDO = '整支重拍（之前傳的全部作廢，只用這次的）';
+    const mb = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.max(1, Math.round(n / 1e6)) + ' MB';
+    function pickVideos(code) { const p = document.getElementById('videoPick'); pickCode = code; p.value = ''; p.click(); }
+    document.getElementById('videoPick').addEventListener('change', e => checkVideos(Array.from(e.target.files || []), pickCode));
+
+    async function checkVideos(list, code) {
+      if (!list.length || sending) return;
+      const st = up[code] = { phase: 'checking', files: [], type: (up[code] || {}).type };
+      render();
+      const files = [];
+      for (const f of list) {
+        const z = await readVideoSize(f);
+        files.push(Object.assign({ file: f, name: f.name || '影片', sent: 0, done: false }, judgeVideo(z.w, z.h)));
+      }
+      if (up[code] !== st) return;   // 檢查途中又重選，舊結果不要
+      st.files = files;
+      st.phase = files.some(f => f.kind === 'bad') ? 'bad' : 'ready';
+      if (currentTab === 'upload') { render(); const n = document.getElementById('step2'); if (n) n.scrollIntoView({ block: 'center' }); }
+    }
+
+    const CHUNK = 16 * 1024 * 1024;   // Google 規定要是 256KB 的倍數
+    const api = payload => new Promise((ok, no) => callApi(Object.assign({ token: INITIAL_TOKEN, pin: sessionStorage.getItem('pin_' + INITIAL_TOKEN) }, payload), x => x && x.ok ? ok(x) : no(Object.assign(new Error((x && x.error) || '總部系統沒有回應'), { missing: x && x.missing })), m => no(new Error(m))));
+    function putPart(url, body, range, onProg) {
+      return new Promise(done => {
+        const x = new XMLHttpRequest();
+        x.open('PUT', url);
+        x.setRequestHeader('Content-Range', range);
+        x.upload.onprogress = e => { alive(); if (onProg) onProg(e.loaded); };
+        // 60 秒完全沒動靜就當作斷線，走續傳
+        let idle = 0; const alive = () => { clearTimeout(idle); idle = setTimeout(() => x.abort(), 60000); };
+        x.onabort = () => done({ status: 0 });
+        x.onloadend = () => clearTimeout(idle);
+        x.onload = () => { clearTimeout(idle); const g = (x.getResponseHeader('Range') || '').match(/-(\d+)$/); done({ status: x.status, next: g ? Number(g[1]) + 1 : 0 }); };
+        x.onerror = x.ontimeout = () => done({ status: 0 });
+        alive();
+        x.send(body);
+      });
+    }
+    const arrived = (code, item) => api({ action: 'uploadCheck', topicCode: code, id: item.id, size: item.file.size }).then(r => r.done === true, () => false);
+    async function sendFile(code, item, onProg) {
+      const size = item.file.size;
+      let at = 0, fails = 0, ask = Boolean(item.started);
+      item.started = true;
+      for (;;) {
+        if (ask) {   // 之前傳過一部分：先問 Google 收到哪裡，從那裡接著傳
+          ask = false;
+          const q = await putPart(item.url, null, `bytes */${size}`);
+          if (q.status === 200 || q.status === 201) return;
+          if (q.status === 308) { at = q.next; onProg(at); }
+          else if (q.status >= 400 && q.status < 500) {
+            if (await arrived(code, item)) return;
+            item.url = null; item.started = false; onProg(0);
+            throw new Error('上傳中斷太久，這支要重新傳');
+          } else if (await arrived(code, item)) return;   // 收不到回應：可能斷線，也可能早就傳完了
+        }
+        const end = Math.min(at + CHUNK, size);
+        const a = await putPart(item.url, item.file.slice(at, end), `bytes ${at}-${end - 1}/${size}`, n => onProg(Math.min(size, at + n)));
+        if (a.status === 200 || a.status === 201) return;
+        if (a.status === 308 && a.next > at) { at = a.next; fails = 0; continue; }
+        if (++fails > 5) throw new Error('網路不穩，傳到一半停住了');
+        await new Promise(k => setTimeout(k, 1500 * fails));
+        ask = true;
+      }
+    }
+    function showProgress(st) {
+      const all = st.files.reduce((n, f) => n + f.file.size, 0), sent = st.files.reduce((n, f) => n + f.sent, 0), pct = Math.min(99, Math.floor(sent / all * 100));
+      const bar = document.getElementById('upBar'), txt = document.getElementById('upTxt');
+      if (bar) bar.style.width = pct + '%';
+      if (txt) txt.textContent = `${pct}%（${mb(sent)}／${mb(all)}）`;
+    }
+    async function startUpload(code) {
+      const st = up[code];
+      if (!st || sending) return;
+      sending = true; st.phase = 'sending'; st.error = '';
+      render(); showProgress(st);
+      let lock = null;
+      try { lock = await navigator.wakeLock.request('screen'); } catch (e) {}   // 傳的時候螢幕不要自己關掉
+      try {
+        const type = st.type || TYPE_FIRST;
+        const fresh = st.files.filter(f => !f.done && !f.url);
+        if (fresh.length) {
+          const g = await api({ action: 'uploadStart', topicCode: code, files: fresh.map(f => ({ name: f.name, size: f.file.size, mime: f.file.type || '' })) });
+          fresh.forEach((f, i) => { f.url = g.files[i].url; f.id = g.files[i].id; f.started = false; });
+        }
+        for (const f of st.files) {
+          if (f.done) continue;
+          await sendFile(code, f, n => { f.sent = n; showProgress(st); });
+          f.sent = f.file.size; f.done = true;
+        }
+        const res = await api({ action: 'uploadFinish', topicCode: code, uploadType: type, files: st.files.map(f => ({ id: f.id, size: f.file.size })) });
+        st.phase = 'done'; st.count = st.files.length; st.files = [];
+        sending = false;
+        applyAppData(res);
+      } catch (e) {
+        st.phase = 'error'; st.error = e && e.message ? e.message : String(e);
+        // 總部核對後說沒收完整的，下次重新傳
+        ((e && e.missing) || []).forEach(id => st.files.forEach(f => { if (f.id === id) Object.assign(f, { done: false, url: null, started: false, sent: 0 }); }));
+      }
+      sending = false;
+      if (lock) lock.release().catch(() => {});
+      render();
+    }
+    window.addEventListener('beforeunload', e => { if (sending) { e.preventDefault(); e.returnValue = ''; } });
+
+    // 備用：這間分校沒開放直接上傳，或一直傳不完時，走原本的 Google 表單
+    function formUrl(code) {
+      const f = appData.formConfig || {};
+      return f.baseUrl ? `${f.baseUrl}?usp=pp_url&${f.entryBranch}=${encodeURIComponent(appData.branchName)}&${f.entryTopic}=${encodeURIComponent(code)}` : '';
+    }
+
+    function renderUpload() {
+      const list = appData.topics.map((t, i) => [t, i]).filter(([t]) => t.canUpload);
+      if (!list.length) return pageHead('上傳影片', '還沒有可以上傳的腳本') + `<div class="card"><div class="say">要先選一支腳本並認領，才能上傳影片。</div><button class="btn btn-primary" style="margin-top:12px; width:100%;" onclick="switchTab('script')">去選腳本</button></div>`;
+      if (!list.some(([, i]) => i === selectedTopicIdx)) selectedTopicIdx = (list.find(([t]) => isRejected(t)) || list.find(([t]) => !isSubmitted(t)) || list[0])[1];
+      const t = appData.topics[selectedTopicIdx], st = up[t.code] || {}, ph = st.phase, code = esc(t.code);
+      if (ph === 'done') {
+        actionBar('總部檢查後，結果會在「目前進度」', '', `<button class="btn btn-primary" onclick="delete up['${code}']; switchTab('tasks')">看目前進度</button>`);
+        return pageHead('上傳影片') + `<div class="card"><div class="big-ok"><i>✓</i><h2>上傳完成</h2><div class="say">${tid(t.code)}${esc(t.title)}<br>共 ${st.count} 支影片，總部收到了。</div></div></div>`;
+      }
+      const again = isRejected(t) || isSubmitted(t) || (t.myClaim && t.myClaim.uploadedAt);
+      if (again && !st.type) { up[t.code] = Object.assign(st, { type: TYPE_ADD }); }
+      const note = x => isRejected(x) ? '要補拍' : (isSubmitted(x) || (x.myClaim && x.myClaim.uploadedAt)) ? '已經傳過' : x.myClaim && x.myClaim.expiresAt ? `${x.myClaim.expiresAt.slice(0, 10)} 前上傳` : '總部指定';
+      const step1 = `<div class="card">${stepHead(1, '這是哪一支腳本？')}
+        ${list.map(([x, i]) => `<button class="pick ${i === selectedTopicIdx ? 'on' : ''}" ${sending ? 'disabled' : ''} onclick="selectedTopicIdx=${i}; render();"><span class="dot"></span><span><b>${tid(x.code)}${esc(x.title)}</b><small>${esc(note(x))}</small></span></button>`).join('')}</div>`;
+      const typeBox = again && appData.directUpload ? `<div class="card">${stepHead(2, '這次要傳什麼？')}
+        ${[[TYPE_ADD, '只補傳漏掉的段落', '之前傳的還會用'], [TYPE_REDO, '整支重拍', '之前傳的全部不用，請把所有段落一次傳完']].map(([v, a, b]) => `<button class="pick ${st.type === v ? 'on' : ''}" ${sending ? 'disabled' : ''} onclick="up['${code}'].type='${v}'; render();"><span class="dot"></span><span><b>${a}</b><small>${b}</small></span></button>`).join('')}</div>` : '';
+      const n = again && appData.directUpload ? 3 : 2, files = st.files || [];
+      const rows = files.map(f => `<div class="frow ${f.kind}"><i>${f.kind === 'bad' ? '✕' : f.kind === 'ok' ? '✓' : '？'}</i><div>${esc(f.name)}<small>${f.kind === 'ok' ? mb(f.file.size) : esc(f.text)}</small></div></div>`).join('');
+      const pick = (txt, cls) => `<button class="btn ${cls}" onclick="pickVideos('${code}')">${txt}</button>`;
+      let title = '選影片', body = '';
+      if (!appData.directUpload) {
+        title = '上傳影片'; body = `<div class="say">按下方按鈕，會打開上傳表單，分校和腳本已經幫你填好。<br>請把這支腳本拍的影片<b>一次全部選起來</b>。</div>`;
+        actionBar(tid(t.code) + '直拍、4K 的影片', '', `<a class="btn btn-primary" href="${esc(formUrl(t.code))}" target="_blank" rel="noopener">開啟上傳表單</a>`);
+      } else if (!ph) {
+        body = `<div class="say">把這支腳本拍的影片<b>一次全部選起來</b>。<br>還沒拍的話，先用手機的「相機」App 拍好再回來。</div>`;
+        actionBar(`第 ${n} 步：選直拍、4K 的影片`, '', pick('從相簿選影片', 'btn-primary'));
+      } else if (ph === 'checking') {
+        title = '檢查影片中…'; body = `<div class="say" role="status">正在看是不是直拍、4K，請等一下。</div>`;
+        actionBar(tid(t.code) + '檢查中', '', '<button class="btn btn-primary" disabled>檢查中…</button>');
+      } else if (ph === 'bad') {
+        const k = files.filter(f => f.kind === 'bad').length;
+        title = `有 ${k} 支要重拍`;
+        body = rows + (files.some(f => f.text.includes('不是 4K')) ? `<div class="helper-box muted-box" style="font-size:15px;"><b>怎麼改成 4K</b><br>iPhone：設定 → 相機 → 錄影 → 4K<br>Android：相機的錄影設定選 UHD／4K</div>` : '');
+        actionBar(tid(t.code) + '重拍後再選一次', '', pick('重新選影片', 'btn-primary'));
+      } else if (ph === 'ready') {
+        title = `選好了，共 ${files.length} 支`; body = rows;
+        actionBar(tid(t.code) + '確認沒選錯，就可以上傳', '', `<button class="btn btn-primary" style="flex:2;" onclick="startUpload('${code}')">上傳這 ${files.length} 支影片</button>` + pick('重新選', 'btn-outline'));
+      } else if (ph === 'sending') {
+        title = '上傳中…'; body = `<div class="pbar"><span id="upBar"></span></div><div class="say" style="margin-top:10px;"><b id="upTxt" style="font-size:20px;"></b><br>請<b>不要關掉這一頁</b>，也不要切到別的 App。</div>`;
+        actionBar(tid(t.code) + '傳完會告訴你', '', '<button class="btn btn-primary" disabled>上傳中…</button>');
+      } else {
+        title = '還沒傳完'; body = `<div class="why" style="margin-top:0;"><b>${esc(st.error)}</b><br>已經傳好的不用重傳，按下方按鈕會接著傳。</div>${formUrl(t.code) ? `<div class="say" style="margin-top:12px;">試了幾次都不行？<a href="${esc(formUrl(t.code))}" target="_blank" rel="noopener">改用上傳表單</a></div>` : ''}`;
+        actionBar(tid(t.code) + '確認有網路，再按一次', '', `<button class="btn btn-primary" style="flex:2;" onclick="startUpload('${code}')">繼續上傳</button>` + pick('重新選', 'btn-outline'));
+      }
+      if (ph === 'sending') setTimeout(() => showProgress(st), 0);
+      return pageHead('上傳影片', again && appData.directUpload ? '照 1、2、3 做就好。' : '照 1、2 做就好。') + step1 + typeBox + `<div class="card" id="step2">${stepHead(n, title)}${body}</div>`;
+    }
+
+    function openPrompter() {
+      const t = appData.topics[selectedTopicIdx] || appData.topics[0];
+      document.getElementById('prompterTitle').textContent = (idIndex[t.code] ? idIndex[t.code] + '　' : '') + t.title;
+      const body = document.getElementById('prompterBody');
+      body.innerHTML = t.segments.map(s => `<p style="margin:0 0 28px;">${esc(s.text)}</p>`).join('');
+      body.scrollTop = 0;
+      document.getElementById('prompterOverlay').classList.add('open');
+    }
+
+    function closePrompter() {
+      if (prompterTimer) { clearInterval(prompterTimer); prompterTimer = null; }
+      document.getElementById('prompterPlayBtn').textContent = '▶ 開始自動捲動';
+      document.getElementById('prompterOverlay').classList.remove('open');
+    }
+
+    function togglePrompterScroll() {
+      if (prompterTimer) {
+        clearInterval(prompterTimer);
+        prompterTimer = null;
+        document.getElementById('prompterPlayBtn').textContent = '▶ 開始自動捲動';
+      } else {
+        document.getElementById('prompterPlayBtn').textContent = '⏸ 暫停捲動';
+        prompterTimer = setInterval(() => {
+          document.getElementById('prompterBody').scrollTop += prompterSpeed * 0.8;
+        }, 30);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
