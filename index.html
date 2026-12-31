@@ -493,10 +493,11 @@
 
   <script>
     // 2026-12-30 品牌：同一份網頁，網址帶 b=musen 就是木森（通行卡已帶好）；沒帶＝愛美語。
-    // 兩邊各有自己的後端、試算表、表單、雲端資料夾，彼此看不到。木森後端部署好後把網址填進 api。
+    // 兩邊共用同一個後端程式，試算表、雲端資料夾各自分開，彼此看不到（後端依 brand 選，見 branch_portal_Code.gs 的 BRANDS_）。
+    const PORTAL_API = 'https://script.google.com/macros/s/AKfycbygmVvj-5Ot1lmKMZXzySI3SNjlwbLm4To7jblUsxdnW2-g2P-tFWJQfUhxqK5NKj1Uzw/exec';
     const BRANDS = {
-      amy: { api: 'https://script.google.com/macros/s/AKfycbygmVvj-5Ot1lmKMZXzySI3SNjlwbLm4To7jblUsxdnW2-g2P-tFWJQfUhxqK5NKj1Uzw/exec' },
-      musen: { api: '', name: '木森英語', prefix: '木森_', logo: 'brand/musen.png', theme: '#f3f7f4' }
+      amy: { api: PORTAL_API },
+      musen: { api: PORTAL_API, name: '木森英語', prefix: '木森_', logo: 'brand/musen.png', theme: '#f3f7f4' }
     };
     const BRAND_KEY = new URLSearchParams(window.location.search).get('b') === 'musen' ? 'musen' : 'amy';
     const BRAND = BRANDS[BRAND_KEY];
@@ -576,7 +577,7 @@
         redirect: 'follow',
         credentials: 'omit',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(BRAND_KEY === 'amy' ? payload : Object.assign({ brand: BRAND_KEY }, payload))
       })
         .then(function(resp) {
           if (!resp.ok) throw new Error('伺服器回應異常（HTTP ' + resp.status + '）');
@@ -897,8 +898,9 @@
       if (!list.length) return `${pageHead('下載成品', '還沒有可以下載的影片')}<div class="card"><div class="say">${waiting ? `有 ${waiting} 支正在等總部審核，核准後會出現在這裡。` : '影片上傳、剪好、總部核准後，會出現在這裡。'}</div><button class="btn btn-outline" style="margin-top:12px; width:100%;" onclick="switchTab('tasks')">看目前進度</button></div>`;
       const tip = /iPhone|iPad/.test(navigator.userAgent || '') ? '<div class="helper-box muted-box" style="margin:0 0 12px;">iPhone 下載後在「檔案」App 的「下載項目」；打開影片按分享 → 儲存影片，就會進相簿。</div>' : '';
       return pageHead('下載成品', `有 ${list.length} 支可以下載。影片和貼文文案都在這裡。`) + tip + list.map((s, i) => {
-        const id = (s.driveUrl.match(/\/d\/([\w-]+)/) || s.driveUrl.match(/[?&]id=([\w-]+)/) || [])[1];
-        const thumb = s.coverUrl || (id ? `https://drive.google.com/thumbnail?id=${id}&sz=w400` : '');
+        const idOf = u => (String(u || '').match(/\/d\/([\w-]+)/) || String(u || '').match(/[?&]id=([\w-]+)/) || [])[1];
+        const id = idOf(s.driveUrl), coverId = idOf(s.coverUrl);
+        const thumb = s.coverUrl && !coverId ? s.coverUrl : (coverId || id) ? `https://drive.google.com/thumbnail?id=${coverId || id}&sz=w400` : '';
         const file = id ? `https://drive.google.com/uc?export=download&id=${id}` : s.driveUrl;
         return `<div class="card card-done">
           <div class="dl-card">
