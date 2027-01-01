@@ -81,15 +81,15 @@
       row-gap: 8px;
     }
     .tb-title { font-size: 17px; font-weight: 800; color: var(--text); }
-    .tb-sub { font-size: 11px; color: var(--text-muted); }
-    .topbar-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 100%; }
+    .tb-sub { font-size: 13px; color: var(--text-muted); }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex: 1 0 100%; }
     .branch-badge {
       background: var(--text);
       color: #ffffff;
       border: none;
       padding: 5px 11px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
       white-space: nowrap;
       max-width: 100%;
@@ -100,23 +100,27 @@
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 5px 10px;
+      position: relative;
+      padding: 5px 12px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
       transition: transform 100ms ease-out, background 120ms;
     }
-    .refresh-btn:active { transform: scale(0.97); }
+    .refresh-btn::after { content: ''; position: absolute; inset: -8px -4px; }   /* 外觀小、可按範圍 44 以上 */
+    .refresh-btn:active { transform: scale(0.96); background: var(--surface-soft); }
+    .toast-x { flex: none; width: 44px; height: 44px; margin: -8px -10px -8px 0; background: none; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; color: inherit; }
+    .toast-x:active { background: rgba(0,0,0,0.08); }
     @media (hover: hover) and (pointer: fine) {
       .refresh-btn:hover { background: #f1f0ec; }
     }
-    .content { flex: 1; padding: 14px 14px calc(92px + env(safe-area-inset-bottom)); overflow-y: auto; }
+    .content { flex: 1; overflow-wrap: anywhere; padding: 14px 14px calc(92px + env(safe-area-inset-bottom)); overflow-y: auto; }
     .toast-banner {
       padding: 10px 12px;
       border-radius: 10px;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
       margin-bottom: 12px;
       display: flex;
@@ -145,7 +149,7 @@
     }
     .badge {
       display: inline-block;
-      font-size: 11px;
+      font-size: 14px;
       font-weight: 700;
       padding: 3px 9px;
       border-radius: 999px;
@@ -156,7 +160,7 @@
     .badge-warning { background: var(--warning-soft); color: var(--warning); }
     .badge-primary { background: var(--primary-soft); color: var(--primary); }
     .badge-new { background: var(--primary); color: #ffffff; letter-spacing: 0.5px; }
-    .badge-neutral { background: var(--surface-soft); color: var(--text-muted); }
+    .badge-neutral { background: var(--surface-soft); color: var(--text-muted); white-space: normal; }
     .btn-row { display: flex; gap: 8px; margin-top: 12px; }
     .btn {
       flex: 1;
@@ -247,6 +251,9 @@
     .pick:first-of-type { margin-top: 0; }
     .pick .dot { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #b9b6af; } .pick b { font-size: 16px; line-height: 1.4; } .pick small { display: block; font-size: 14px; color: var(--text-muted); line-height: 1.5; margin-top: 2px; }
     .pick.on { border-color: var(--primary); background: var(--primary-soft); } .pick.on .dot { border: 7px solid var(--primary); background: #fff; } .pick:disabled { cursor: default; }
+    .pick, .find-row button, .demo-btn, .shot-thumb { transition: transform 100ms ease-out, background 120ms; }
+    .pick:active:not(:disabled), .find-row button:active, .demo-btn:active, .shot-thumb:active { transform: scale(0.97); }
+    .pick:active:not(:disabled):not(.on) { background: var(--surface-soft); }
     .say { font-size: 16px; line-height: 1.65; }
     .frow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 15px; line-height: 1.45; } .frow:first-child { border-top: none; }
     .frow > i { flex: none; width: 24px; text-align: center; font-style: normal; font-weight: 900; } .frow > div { flex: 1; min-width: 0; overflow-wrap: anywhere; } .frow small { display: block; font-size: 14px; }
@@ -279,11 +286,12 @@
     .nav-btn {
       background: none;
       border: none;
-      font-size: 11.5px;
+      font-size: 14px;
+      white-space: nowrap;
       font-weight: 600;
       color: var(--text-muted);
       cursor: pointer;
-      padding: 6px 4px;
+      padding: 6px 0;
       border-radius: 10px;
       display: flex;
       flex-direction: column;
@@ -335,10 +343,23 @@
     }
 
     .script-segment { border-left: 3px solid var(--primary); padding-left: 12px; margin-bottom: 14px; }
+    /* 一格多高、上下各露出多少；字級「特大」時格子加高、露出減少，標題才不會被切、選中的那支才看得完整 */
+    :root { --row: 74px; --peek: 74px; }
+    html[data-font="1"] { --row: 84px; --peek: 42px; }
+    html[data-font="1"] .wheel-title { font-size: 15px; -webkit-line-clamp: 3; }
+    html[data-font="1"] .wheel-chips { flex-wrap: nowrap; gap: 4px; font-size: 11.5px; white-space: nowrap; }
+    html[data-font="2"] { --row: 92px; --peek: 20px; }
+    html[data-font="2"] .wheel-title { font-size: 15px; -webkit-line-clamp: 3; }
+    html[data-font="2"] .wheel-row { padding: 0 8px; }
+    html[data-font="2"] .wheel-chips { flex-wrap: nowrap; gap: 4px; font-size: 10.5px; white-space: nowrap; }
+    html[data-font="2"] .wheel-chips .tc-chip { padding: 1px 6px; letter-spacing: 0; }
+    html[data-font="2"] .page-head { padding: 9px 13px; margin-bottom: 9px; }
+    html[data-font="2"] .page-head h1 { font-size: 19px; } html[data-font="2"] .page-head p { font-size: 13px; line-height: 1.4; margin-top: 2px; }
+    html[data-font="2"] .content { padding-top: 8px; }
     .wheel-wrap { position: relative; margin-top: 8px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #faf9f7; }
-    .wheel { height: 222px; overflow-y: auto; scroll-snap-type: y mandatory; padding: 74px 0; scrollbar-width: none; overscroll-behavior: contain; }
+    .wheel { height: calc(var(--row) + var(--peek) * 2); overflow-y: auto; scroll-snap-type: y mandatory; padding: var(--peek) 0; scrollbar-width: none; overscroll-behavior: contain; }
     .wheel::-webkit-scrollbar { display: none; }
-    .wheel-row { height: 74px; scroll-snap-align: center; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; cursor: pointer; color: var(--text-muted); transition: color .15s, background .15s; }
+    .wheel-row { height: var(--row); scroll-snap-align: center; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; cursor: pointer; color: var(--text-muted); transition: color .15s, background .15s; }
     .wheel-row.on { background: #ffffff; color: var(--text); }
     .wheel-title { font-size: 16px; font-weight: 800; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .tid { display:inline-block; font-family:Consolas,Menlo,monospace; font-weight:800; font-size:.9em; letter-spacing:.5px; color:var(--primary); background:var(--primary-soft); border:1px solid var(--primary-line); border-radius:6px; padding:1px 6px; margin-right:6px; white-space:nowrap; }
@@ -347,8 +368,8 @@
     .find-row button { width:64px; height:44px; border:none; border-radius:9px; background:var(--text); color:#fff; font-size:15px; font-weight:700; cursor:pointer; }
     .find-msg { margin-top:6px; font-size:14px; font-weight:700; color:#922b21; }
     .wheel-chips { margin-top: 5px; display: flex; gap: 6px; font-size: 12px; flex-wrap: wrap; }
-    .wheel-band { position: absolute; left: 6px; right: 6px; top: 74px; height: 74px; border-top: 2px solid var(--primary); border-bottom: 2px solid var(--primary); border-radius: 4px; pointer-events: none; }
-    .wheel-fade { position: absolute; left: 0; right: 0; height: 74px; pointer-events: none; }
+    .wheel-band { position: absolute; left: 6px; right: 6px; top: var(--peek); height: var(--row); border-top: 2px solid var(--primary); border-bottom: 2px solid var(--primary); border-radius: 4px; pointer-events: none; }
+    .wheel-fade { position: absolute; left: 0; right: 0; height: var(--peek); pointer-events: none; }
     .wheel-fade.top { top: 0; background: linear-gradient(rgba(246,245,242,0.92), rgba(246,245,242,0.12)); }
     .wheel-fade.bottom { bottom: 0; background: linear-gradient(rgba(246,245,242,0.12), rgba(246,245,242,0.92)); }
     .wheel-hint { margin-top: 6px; text-align: center; font-size: 14px; color: var(--text-muted); }
@@ -379,7 +400,7 @@
     .gd-c .gs-set { --c:#1d4ed8; } .gd-c .gs-safe { --c:#fbbf24; --d:#78350f; } .gd-c .gs-safe .gh { color:#451a03; }
     .gd-c .gc { padding-bottom:10px; } .gd-c .gc div { background:#fde047; color:#1e3a8a; } .gd-c .gc b { font-size:28px; font-weight:900; }
     .gd-c li { background:#fff; border-radius:14px; padding:12px 14px; margin-bottom:8px; } .gd .gk span { display:inline-block; } .gd .gk span, .gd .gf>div { text-wrap:balance; } .gd .gt { text-wrap:pretty; } .gd-c .gk { font-size:18px; font-weight:900; color:var(--d); } .gd-c .gn { background:#111827; color:#fff; } .gd-c .gf { padding-top:4px; } .gd-c .gsafe { padding-top:6px; }
-    .card-tag { background: var(--surface-soft); color: var(--text); font-weight: 700; padding: 2px 7px; border-radius: 6px; font-size: 11px; margin-left: 6px; }
+    .card-tag { background: var(--surface-soft); color: var(--text); font-weight: 700; padding: 2px 7px; border-radius: 6px; font-size: 14px; margin-left: 6px; }
 
     .prompter-overlay {
       position: fixed;
@@ -425,10 +446,10 @@
         <div class="tb-title">分校拍片作業台</div>
         <div class="tb-sub" id="tbSub">僅限本校查閱與交件</div>
       </div>
+      <span id="branchBadge" class="branch-badge">未驗證</span>
       <div class="topbar-right">
         <button id="fontBtn" class="refresh-btn" onclick="cycleFont()" aria-label="調整字級">字級：標準</button>
         <button id="refreshBtn" class="refresh-btn" style="display:none;" onclick="refreshData()">重新整理</button>
-        <span id="branchBadge" class="branch-badge">未驗證</span>
       </div>
     </header>
 
@@ -478,11 +499,11 @@
     </div>
     <div id="prompterBody" class="prompter-body"></div>
     <div class="prompter-controls">
-      <div style="display:flex; align-items:center; gap:10px; font-size:12px; color:#cbd5e1;">
+      <div style="display:flex; align-items:center; gap:10px; font-size:14px; white-space:nowrap; color:#cbd5e1;">
         <span>字體</span>
-        <input type="range" min="18" max="40" value="26" style="flex:1;" oninput="document.getElementById('prompterBody').style.fontSize = this.value + 'px'" />
+        <input type="range" min="18" max="40" value="26" style="flex:1; min-width:0;" oninput="document.getElementById('prompterBody').style.fontSize = this.value + 'px'" />
         <span>速度</span>
-        <input type="range" min="1" max="5" value="2" style="flex:1;" oninput="prompterSpeed = Number(this.value)" />
+        <input type="range" min="1" max="5" value="2" style="flex:1; min-width:0;" oninput="prompterSpeed = Number(this.value)" />
       </div>
       <div class="btn-row" style="margin-top:0;">
         <button id="prompterPlayBtn" class="btn btn-primary" onclick="togglePrompterScroll()">▶ 開始自動捲動</button>
@@ -533,7 +554,7 @@
         document.getElementById('mainContent').innerHTML = `
           <div class="gate-box">
             <h3 style="margin:0 0 8px;">缺少分校專屬連結</h3>
-            <p style="font-size:13px; color:var(--text-muted); line-height:1.5;">
+            <p style="font-size:14px; color:var(--text-muted); line-height:1.5;">
               請使用總部發給貴分校的專屬網址或 QR Code 開啟（網址後方需帶有 <code>?t=...</code>）。
             </p>
           </div>`;
@@ -552,12 +573,17 @@
       document.getElementById('mainContent').innerHTML = `
         <div class="gate-box">
           <h3 style="margin:0 0 6px;">輸入分校 4 位數通行碼</h3>
-          <p style="font-size:13px; color:var(--text-muted); margin:0 0 12px;">確認為貴分校人員後，將載入專屬任務與腳本。</p>
+          <p style="font-size:14px; color:var(--text-muted); margin:0 0 12px;">確認為貴分校人員後，將載入專屬任務與腳本。</p>
           <input id="pinInput" class="form-input" type="password" inputmode="numeric" maxlength="6" placeholder="請輸入通行碼" style="text-align:center; letter-spacing:4px;" onkeydown="if(event.key==='Enter')submitPin()" />
-          ${errMsg ? `<div style="color:var(--danger); font-size:12px; margin-top:8px;">${esc(errMsg)}</div>` : ''}
+          ${errMsg ? `<div style="color:var(--danger); font-size:14px; margin-top:8px;">${esc(errMsg)}</div>` : ''}
           <button class="btn btn-primary" style="width:100%; margin-top:14px;" onclick="submitPin()">進入作業台</button>
         </div>
       `;
+    }
+
+    function renderRetry(pin, msg) {
+      document.getElementById('mainContent').innerHTML = `<div class="gate-box"><h3 style="margin:0 0 6px;">還沒連上</h3><p class="say" style="margin:0;">${esc(msg)}<br>通行碼不用重新輸入。</p><button id="retryBtn" class="btn btn-primary" style="width:100%; margin-top:14px;">再試一次</button></div>`;
+      document.getElementById('retryBtn').onclick = () => verifyAndLoad(pin);
     }
 
     function submitPin() {
@@ -571,6 +597,7 @@
       if (savedPin) verifyAndLoad(savedPin);
     }
 
+    const NET_DOWN = '網路連不上，請確認網路後再試一次。', SYS_DOWN = '總部系統暫時沒有回應，請稍後再試一次。';
     function callApi(payload, onSuccess, onError) {
       fetch(API_URL, {
         method: 'POST',
@@ -580,20 +607,20 @@
         body: JSON.stringify(BRAND_KEY === 'amy' ? payload : Object.assign({ brand: BRAND_KEY }, payload))
       })
         .then(function(resp) {
-          if (!resp.ok) throw new Error('伺服器回應異常（HTTP ' + resp.status + '）');
+          if (!resp.ok) throw new Error(SYS_DOWN);
           return resp.text();
-        })
+        }, function() { throw new Error(NET_DOWN); })   // 瀏覽器的斷線訊息是英文，老師看不懂，換成中文
         .then(function(txt) {
           var res;
           try {
             res = JSON.parse(txt);
           } catch (parseErr) {
-            throw new Error('後端 API 尚未切換完成，請確認 Apps Script 已貼上新版並建立新版本部署');
+            throw new Error(SYS_DOWN);
           }
           onSuccess(res);
         })
         .catch(function(err) {
-          onError(err && err.message ? err.message : String(err));
+          onError(err && err.message === NET_DOWN ? NET_DOWN : SYS_DOWN);
         });
     }
 
@@ -609,7 +636,9 @@
         applyAppData(res);
         startViewTimer(pin);
       }, function(msg) {
-        renderPinGate('系統連線錯誤：' + msg);
+        // 2027-01-01 連不上不是通行碼錯：已經進來的留在原畫面，還沒進來的給「再試一次」，不叫老師重輸
+        if (appData) { toastMsg = { ok: false, text: '沒有更新成功。' + msg }; render(); window.scrollTo(0, 0); return; }
+        renderRetry(pin, msg);
       });
     }
 
@@ -686,7 +715,7 @@
         applyAppData(res);
       }, function(msg) {
         busyAction = false;
-        toastMsg = { ok: false, text: '連線失敗：' + msg };
+        toastMsg = { ok: false, text: msg };
         render();
       });
     }
@@ -713,7 +742,7 @@
         applyAppData(res);
       }, function(msg) {
         busyAction = false;
-        toastMsg = { ok: false, text: '連線失敗：' + msg };
+        toastMsg = { ok: false, text: msg };
         render();
       });
     }
@@ -734,7 +763,7 @@
     }
 
     function switchTab(tab) {
-      if (tab !== currentTab) { findText = ''; findMsg = ''; }
+      if (tab !== currentTab) { findText = ''; findMsg = ''; toastMsg = null; }
       currentTab = tab;
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       render();
@@ -750,7 +779,7 @@
         banner = `
           <div class="toast-banner ${toastMsg.ok ? 'toast-ok' : 'toast-err'}">
             <span>${esc(toastMsg.text)}</span>
-            <button style="background:none;border:none;font-weight:700;cursor:pointer;color:inherit;" onclick="toastMsg=null;render();">✕</button>
+            <button class="toast-x" aria-label="關閉提示" onclick="toastMsg=null;render();">✕</button>
           </div>`;
       }
       actionHtml = '';
@@ -765,6 +794,9 @@
       document.documentElement.style.setProperty('--nav-h', navH + 'px');
       el.style.paddingBottom = (navH + bar.offsetHeight + 24) / (FONT_STEPS[fontStep][0]) + 'px';
       setupWheels();
+      // 成功的提示 6 秒後自己收掉；失敗的留著，換頁或按 ✕ 才收
+      const m = toastMsg;
+      if (m && m.ok && !m.timer) m.timer = setTimeout(() => { if (toastMsg === m) { toastMsg = null; const b = document.querySelector('.toast-banner'); if (b) b.remove(); } }, 6000);
     }
 
     // 2026-12-18 主題滾輪（使用者指定）：固定高度的框裡上下滑，自動停在正中間＝選中；上下半透明灰、中間清楚。
@@ -829,6 +861,7 @@
     function applyFont() {
       const [z, name] = FONT_STEPS[fontStep];
       document.getElementById('mainContent').style.zoom = z;
+      document.documentElement.dataset.font = fontStep;
       const b = document.getElementById('fontBtn');
       if (b) b.textContent = '字級：' + name;
     }
@@ -906,7 +939,7 @@
           <div class="dl-card">
             ${thumb ? `<img class="dl-thumb" src="${esc(thumb)}" alt="封面" onerror="this.style.display='none'" />` : ''}
             <div style="flex:1; min-width:0;"><b style="font-size:15px; line-height:1.4;">${esc(s.title)}</b>
-              <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">${esc(s.duration)} · ${esc(s.updatedAt)}</div>
+              <div style="font-size:14px; color:var(--text-muted); margin-top:4px;">${esc(s.duration)} · ${esc(s.updatedAt)}</div>
               <div class="btn-row" style="flex-direction:column;">
                 <a class="btn btn-primary" href="${esc(file)}" target="_blank" rel="noopener">⬇ 下載影片</a>
                 <a class="btn btn-outline" href="${esc(s.driveUrl)}" target="_blank" rel="noopener">線上看</a>
@@ -961,7 +994,7 @@
         <div class="script-segment" style="${img ? 'display:flex; gap:10px; align-items:flex-start;' : ''}">
           ${img}
           <div style="flex:1; min-width:0;">
-          <div style="font-size:11px; font-weight:700; color:var(--text-muted); margin-bottom:4px;">
+          <div style="font-size:14px; line-height:1.6; font-weight:700; color:var(--text-muted); margin-bottom:4px;">
             ${esc(s.label)}
             ${s.card ? `<span class="card-tag">字卡：${esc(s.card)}</span>` : ''}
           </div>
@@ -1206,13 +1239,18 @@
     const api = payload => new Promise((ok, no) => callApi(Object.assign({ token: INITIAL_TOKEN, pin: sessionStorage.getItem('pin_' + INITIAL_TOKEN) }, payload), x => x && x.ok ? ok(x) : no(Object.assign(new Error((x && x.error) || '總部系統沒有回應'), { missing: x && x.missing })), () => no(Object.assign(new Error('網路斷了'), { net: true }))));
     // 2026-12-31 手機鎖屏或切到別的 App，瀏覽器會把網頁暫停，網頁擋不了。能做的是：傳的時候不讓螢幕自動變暗，回來就自動接著傳
     let curXhr = null, lastMove = 0, awake = null;
+    // 2027-01-01 提詞機也要：老師看著唸時不會碰螢幕，手機會自己鎖屏
+    const needAwake = () => sending || document.getElementById('prompterOverlay').classList.contains('open');
     async function keepAwake() {
-      try { awake = await navigator.wakeLock.request('screen'); } catch (e) { awake = null; }
-      if (!sending) letSleep();
+      let w = null;
+      try { w = await navigator.wakeLock.request('screen'); } catch (e) {}
+      if (w) { if (awake && awake !== w) awake.release().catch(() => {}); awake = w; }
+      letSleep();
     }
-    function letSleep() { if (awake) awake.release().catch(() => {}); awake = null; }
+    function letSleep() { if (needAwake()) return; if (awake) awake.release().catch(() => {}); awake = null; }
     function resumeUpload() {
       if (document.hidden) return;
+      if (!sending && needAwake()) keepAwake();
       if (sending) {
         keepAwake();   // 切走時系統會取消「螢幕保持亮著」，回來要重新要一次
         const m = lastMove;
@@ -1367,12 +1405,14 @@
       body.innerHTML = t.segments.map(s => `<p style="margin:0 0 28px;">${esc(s.text)}</p>`).join('');
       body.scrollTop = 0;
       document.getElementById('prompterOverlay').classList.add('open');
+      keepAwake();
     }
 
     function closePrompter() {
       if (prompterTimer) { clearInterval(prompterTimer); prompterTimer = null; }
       document.getElementById('prompterPlayBtn').textContent = '▶ 開始自動捲動';
       document.getElementById('prompterOverlay').classList.remove('open');
+      letSleep();
     }
 
     function togglePrompterScroll() {
